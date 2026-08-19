@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Software Estadístico Web | Motor de Análisis de Alto Rendimiento</title>
+  <style>
+    :root {
+      --primary-navy: #0f172a;
+      --secondary-blue: #1e3a8a;
+      --accent-blue: #2563eb;
+      --accent-hover: #1d4ed8;
+      --light-blue: #eff6ff;
+      --toolbar-bg: #f8fafc;
+      --border-color: #cbd5e1;
+      --grid-border: #e2e8f0;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --out-of-control: #dc2626;
+      --in-control: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Top Brand Header */
+    header {
+      background-color: var(--primary-navy);
+      color: #ffffff;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--secondary-blue);
+      user-select: none;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #93c5fd;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Menu Bar */
+    .menu-bar {
+      background-color: #e2e8f0;
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      user-select: none;
+      position: relative;
+      z-index: 1000;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .menu-item {
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #1e293b;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      background-color: #cbd5e1;
+    }
+
+    .menu-item::after {
+      content: "▾";
+      font-size: 10px;
+      color: #64748b;
+      margin-left: 2px;
+    }
+
+    /* Dropdowns */
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: #ffffff;
+      min-width: 250px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2), 0 8px 10px -6px rgba(0,0,0,0.1);
+      border: 1px solid var(--border-color);
+      border-radius: 0 0 6px 6px;
+      z-index: 2000;
+      padding: 4px 0;
+    }
+
+    .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.1s;
+    }
+
+    .dropdown-item:hover, .dropdown-item:active {
+      background-color: var(--light-blue);
+      color: var(--secondary-blue);
+      font-weight: 500;
+    }
+
+    .dropdown-item.highlight-action {
+      background-color: #fef08a;
+      color: #854d0e;
+      font-weight: 600;
+    }
+    .dropdown-item.highlight-action:hover {
+      background-color: #fde047;
+      color: #713f12;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background-color: #e2e8f0;
+      margin: 4px 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background-color: var(--toolbar-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 5px 10px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      overflow-x: auto;
+      white-space: nowrap;
+      user-select: none;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .btn-tool {
+      background: white;
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #334155;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+
+    .btn-tool:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-tool.btn-primary {
+      background: var(--accent-blue);
+      color: white;
+      border-color: var(--secondary-blue);
+    }
+
+    .btn-tool.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-tool.btn-master {
+      background: #10b981;
+      color: white;
+      border-color: #059669;
+      font-weight: 600;
+    }
+    .btn-tool.btn-master:hover {
+      background: #059669;
+    }
+
+    .toolbar-separator {
+      width: 1px;
+      height: 18px;
+      background: #cbd5e1;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* Responsive Mobile Tab Bar */
+    .mobile-tab-bar {
+      display: none;
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      gap: 6px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: white;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #475569;
+      text-align: center;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--accent-blue);
+      color: white;
+      border-color: var(--secondary-blue);
+    }
+
+    /* Workspace */
+    .main-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .split-pane-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 320px;
+      border-right: 2px solid var(--border-color);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .split-pane-right {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      min-width: 380px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      background: #f8fafc;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .pane-header .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pane-header .btn-mini {
+      background: white;
+      border: 1px solid var(--border-color);
+      padding: 2px 7px;
+      font-size: 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .pane-header .btn-mini:hover {
+      background: #f1f5f9;
+    }
+
+    /* Session Window */
+    .session-container {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      background: #ffffff;
+      font-family: "SFMono-Regular", Consolas, "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #0f172a;
+      white-space: pre-wrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .session-title {
+      font-weight: bold;
+      color: #1e3a8a;
+      border-bottom: 1px solid #bfdbfe;
+      padding-bottom: 3px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .session-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .session-table th {
+      text-align: right;
+      padding: 3px 6px;
+      border-bottom: 1px solid #94a3b8;
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+    }
+
+    .session-table th:first-child, .session-table td:first-child {
+      text-align: left;
+    }
+
+    .session-table td {
+      text-align: right;
+      padding: 3px 6px;
+      border-bottom: 1px dotted #e2e8f0;
+      color: #0f172a;
+    }
+
+    .session-p-val {
+      font-weight: bold;
+    }
+
+    .session-p-val.sig {
+      color: #dc2626;
+    }
+
+    .session-guide-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 12px;
+      color: #166534;
+      line-height: 1.5;
+    }
+
+    /* Worksheet Grid */
+    .worksheet-container {
+      flex: 1;
+      overflow: auto;
+      background: #f8fafc;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grid-table {
+      border-collapse: collapse;
+      font-size: 12px;
+      background: white;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .grid-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      padding: 4px 6px;
+      border: 1px solid var(--grid-border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      text-align: center;
+      min-width: 85px;
+      user-select: none;
+    }
+
+    .grid-table th.corner-header {
+      left: 0;
+      z-index: 20;
+      width: 44px;
+      min-width: 44px;
+      background: #e2e8f0;
+    }
+
+    .col-name-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-weight: bold;
+      text-align: center;
+      font-size: 11.5px;
+      color: #1e40af;
+      outline: none;
+    }
+
+    .col-name-input:focus {
+      background: white;
+      box-shadow: 0 0 0 1px #3b82f6;
+    }
+
+    .col-id-label {
+      font-size: 10px;
+      color: #64748b;
+      display: block;
+    }
+
+    .grid-table td {
+      border: 1px solid var(--grid-border);
+      padding: 2px 4px;
+      text-align: right;
+      height: 26px;
+      min-width: 85px;
+      max-width: 180px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .grid-table td.row-num {
+      background: #f8fafc;
+      color: #64748b;
+      font-weight: 500;
+      text-align: center;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      width: 44px;
+      min-width: 44px;
+      border-right: 2px solid #cbd5e1;
+      user-select: none;
+    }
+
+    .grid-cell-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-size: 12px;
+      outline: none;
+      padding: 0 2px;
+    }
+
+    .grid-cell-input:focus {
+      background: #eff6ff;
+      outline: 2px solid #3b82f6;
+      z-index: 2;
+    }
+
+    /* Graph Modal / Viewer */
+    .graph-pane {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .graph-window {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+      width: 95%;
+      max-width: 900px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .graph-window-header {
+      background: var(--primary-navy);
+      color: white;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .graph-window-header .btn-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    .graph-window-header .btn-close:hover {
+      color: white;
+    }
+
+    .graph-window-body {
+      flex: 1;
+      padding: 10px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .graph-canvas-container {
+      width: 100%;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .graph-window-footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modal Dialogs */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2500;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .modal-dialog {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+      width: 560px;
+      max-width: 100%;
+      max-height: 90vh;
+      border: 1px solid #94a3b8;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 0.15s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      font-size: 12.5px;
+      overflow-y: auto;
+    }
+
+    .var-list-box {
+      width: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .var-list-box label {
+      font-weight: 600;
+      color: #475569;
+      font-size: 11.5px;
+    }
+
+    .var-select-list {
+      flex: 1;
+      height: 170px;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      overflow-y: auto;
+      background: white;
+      padding: 2px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .var-option {
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .var-option:hover {
+      background: #e0f2fe;
+    }
+
+    .var-option.selected {
+      background: #0284c7;
+      color: white;
+    }
+
+    .btn-select-var {
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      padding: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-select-var:hover {
+      background: #e2e8f0;
+    }
+
+    .modal-inputs-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: #334155;
+      font-size: 11.5px;
+    }
+
+    .form-control {
+      padding: 6px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 12.5px;
+      outline: none;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-dialog {
+      padding: 6px 16px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-dialog-primary {
+      background: #2563eb;
+      color: white;
+      border-color: #1d4ed8;
+    }
+
+    .btn-dialog-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-dialog-secondary {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    /* Footer */
+    footer {
+      background: #e2e8f0;
+      border-top: 1px solid #cbd5e1;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .status-left {
+      display: flex;
+      gap: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-status {
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 991px) {
+      .mobile-tab-bar {
+        display: flex;
+      }
+
+      .main-workspace {
+        flex-direction: column;
+      }
+
+      .split-pane-left, .split-pane-right {
+        border-right: none;
+        flex: 1;
+        width: 100%;
+        min-width: 100%;
+      }
+
+      .split-pane-left.mobile-hidden,
+      .split-pane-right.mobile-hidden {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 6px 10px;
+      }
+      .brand-title {
+        font-size: 13.5px;
+      }
+      .brand-badge {
+        display: none;
+      }
+      .menu-item {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .dropdown-menu {
+        position: fixed;
+        top: 60px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        min-width: unset;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+      }
+      .toolbar {
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .btn-tool {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      .modal-body {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+      }
+      .var-list-box {
+        width: 100%;
+      }
+      .var-select-list {
+        height: 100px;
+      }
+      .form-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      footer div:last-child {
+        display: none;
+      }
+      .graph-window {
+        width: 100%;
+        height: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Brand Header -->
+  <header>
+    <div class="brand-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Software Estadístico Web</span>
+      <span class="brand-badge">Client-Side | 0 Tokens</span>
+    </div>
+    <div class="header-right">
+      <span style="font-size: 11.5px; color: #94a3b8;">v3.0 Arquitectura Optimizada</span>
+    </div>
+  </header>
+
+  <!-- Menu Bar -->
+  <nav class="menu-bar" id="app-menu-bar">
+    <!-- Archivo -->
+    <div class="menu-item" data-menu="menu-file">
+      Archivo
+      <div class="dropdown-menu" id="menu-file">
+        <div class="dropdown-item highlight-action" data-action="load-sample" data-sample="master_dataset">⭐ Cargar Dataset Maestro (Todas las pruebas)</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" data-action="new-worksheet">Nuevo Proyecto</div>
+        <div class="dropdown-item" data-action="open-csv">Abrir CSV / Datos...</div>
+        <div class="dropdown-item" data-action="export-csv">Guardar Hoja como CSV</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" data-action="load-sample" data-sample="spc_quality">Ejemplo: Control de Calidad SPC</div>
+        <div class="dropdown-item" data-action="load-sample" data-sample="anova_concrete">Ejemplo: ANOVA de Materiales</div>
+        <div class="dropdown-item" data-action="load-sample" data-sample="regression_sales">Ejemplo: Regresión de Ventas</div>
+        <div class="dropdown-item" data-action="load-sample" data-sample="capability_bottles">Ejemplo: Capacidad de Proceso</div>
+        <div class="dropdown-item" data-action="load-sample" data-sample="pareto_defects">Ejemplo: Diagrama de Pareto</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" data-action="print-report">Imprimir Reporte</div>
+      </div>
+    </div>
+
+    <!-- Edición -->
+    <div class="menu-item" data-menu="menu-edit">
+      Edición
+      <div class="dropdown-menu" id="menu-edit">
+        <div class="dropdown-item" data-action="copy-session">Copiar Resultados de Sesión</div>
+        <div class="dropdown-item" data-action="clear-session">Limpiar Ventana de Sesión</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" data-action="clear-worksheet">Limpiar Hoja de Trabajo</div>
+        <div class="dropdown-item" data-action="insert-column">Insertar Columna</div>
+        <div class="dropdown-item" data-action="insert-rows" data-count="10">Agregar 10 Filas</div>
+      </div>
+    </div>
+
+    <!-- Calcular -->
+    <div class="menu-item" data-menu="menu-calc">
+      Calcular
+      <div class="dropdown-menu" id="menu-calc">
+        <div class="dropdown-item" data-modal="modal-calculator">Calculadora de Columnas...</div>
+        <div class="dropdown-item" data-modal="modal-random-data">Generar Datos Aleatorios...</div>
+      </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="menu-item" data-menu="menu-stat">
+      Estadísticas
+      <div class="dropdown-menu" id="menu-stat">
+        <div class="dropdown-item" data-modal="modal-descriptive">Estadísticas Descriptivas...</div>
+        <div class="dropdown-item" data-modal="modal-1sample-t">Prueba t de 1 Muestra...</div>
+        <div class="dropdown-item" data-modal="modal-2sample-t">Prueba t de 2 Muestras...</div>
+        <div class="dropdown-item" data-modal="modal-normality-test">Prueba de Normalidad (Anderson-Darling)...</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" data-modal="modal-regression">Ajustar Regresión Lineal Múltiple (QR)...</div>
+        <div class="dropdown-item" data-modal="modal-oneway-anova">ANOVA de Un Solo Factor...</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" data-modal="modal-xbar-r">Gráfica de Control Xbarra-R...</div>
+        <div class="dropdown-item" data-modal="modal-i-mr">Gráfica I-MR (Individuales y Rango Móvil)...</div>
+        <div class="dropdown-item" data-modal="modal-capability-analysis">Análisis de Capacidad (Normal: Cp, Cpk, Pp, Ppk)...</div>
+      </div>
+    </div>
+
+    <!-- Gráficas -->
+    <div class="menu-item" data-menu="menu-graph">
+      Gráficas
+      <div class="dropdown-menu" id="menu-graph">
+        <div class="dropdown-item" data-modal="modal-graph-histogram">Histograma con Curva Normal...</div>
+        <div class="dropdown-item" data-modal="modal-graph-probplot">Gráfica de Probabilidad Normal...</div>
+        <div class="dropdown-item" data-modal="modal-graph-boxplot">Gráfica de Caja (Boxplot)...</div>
+        <div class="dropdown-item" data-modal="modal-graph-scatter">Gráfica de Dispersión...</div>
+        <div class="dropdown-item" data-modal="modal-graph-pareto">Diagrama de Pareto...</div>
+      </div>
+    </div>
+
+    <!-- Ayuda -->
+    <div class="menu-item" data-menu="menu-help">
+      Ayuda
+      <div class="dropdown-menu" id="menu-help">
+        <div class="dropdown-item" data-action="show-guide">Guía del Dataset Maestro</div>
+        <div class="dropdown-item" data-action="show-about">Acerca del Software</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Quick Horizontal Scrollable Toolbar -->
+  <div class="toolbar">
+    <button class="btn-tool btn-master" data-action="load-sample" data-sample="master_dataset" title="Cargar archivo completo con datos para todas las pruebas">
+      ⭐ Cargar Dataset Maestro
+    </button>
+    <div class="toolbar-separator"></div>
+    <button class="btn-tool btn-primary" data-modal="modal-descriptive">Descriptivas</button>
+    <button class="btn-tool" data-modal="modal-1sample-t">Prueba t</button>
+    <button class="btn-tool" data-modal="modal-oneway-anova">ANOVA</button>
+    <button class="btn-tool" data-modal="modal-regression">Regresión</button>
+    <button class="btn-tool" data-modal="modal-xbar-r">Carta Xbarra-R</button>
+    <button class="btn-tool" data-modal="modal-capability-analysis">Capacidad Cp/Cpk</button>
+
+    <div class="toolbar-separator"></div>
+
+    <button class="btn-tool" data-modal="modal-graph-histogram">Histograma</button>
+    <button class="btn-tool" data-modal="modal-graph-probplot">Prob. Plot</button>
+    <button class="btn-tool" data-modal="modal-graph-boxplot">Boxplot</button>
+    <button class="btn-tool" data-modal="modal-graph-scatter">Dispersión</button>
+    <button class="btn-tool" data-modal="modal-graph-pareto">Pareto</button>
+
+    <div class="toolbar-separator"></div>
+
+    <button class="btn-tool" data-action="open-csv">Abrir CSV</button>
+    <button class="btn-tool" data-action="export-csv">Guardar CSV</button>
+    <button class="btn-tool" data-action="clear-session">Limpiar Sesión</button>
+    <input type="file" id="file-input" accept=".csv, .txt, .tsv" style="display:none">
+  </div>
+
+  <!-- Mobile / Tablet Tab Selector -->
+  <div class="mobile-tab-bar" id="mobile-tab-bar">
+    <button class="mobile-tab-btn active" id="tab-btn-worksheet" data-tab="worksheet">📊 Hoja de Datos</button>
+    <button class="mobile-tab-btn" id="tab-btn-session" data-tab="session">📝 Resultados / Sesión</button>
+  </div>
+
+  <!-- Workspace Container -->
+  <main class="main-workspace">
+    <!-- Left Pane: Session Output Window -->
+    <div class="split-pane-left mobile-hidden" id="pane-session">
+      <div class="pane-header">
+        <span>Ventana de Sesión (Resultados Estadísticos)</span>
+        <div class="actions">
+          <button class="btn-mini" data-action="copy-session">Copiar</button>
+          <button class="btn-mini" data-action="clear-session">Limpiar</button>
+        </div>
+      </div>
+      <div class="session-container" id="session-output">
+        <div style="color: #64748b; font-size: 11.5px; margin-bottom: 8px;">*** Software Estadístico Web - Motor 100% en Navegador (0 Tokens) ***</div>
+        <div>Bienvenido a la Plataforma de Análisis Estadístico.
+Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión en el cliente.
+-----------------------------------------------------------------------</div>
+      </div>
+    </div>
+
+    <!-- Right Pane: Worksheet Grid -->
+    <div class="split-pane-right" id="pane-worksheet">
+      <div class="pane-header">
+        <span>Hoja de Trabajo 1 (Datos)</span>
+        <div class="actions">
+          <button class="btn-mini" data-action="insert-column">+ Col</button>
+          <button class="btn-mini" data-action="insert-rows" data-count="10">+ 10 Filas</button>
+          <button class="btn-mini" data-action="clear-worksheet">Limpiar</button>
+        </div>
+      </div>
+      <div class="worksheet-container" id="worksheet-container">
+        <table class="grid-table" id="grid-table"></table>
+      </div>
+    </div>
+
+    <!-- Floating Graph Viewer Modal -->
+    <div class="graph-pane" id="graph-pane">
+      <div class="graph-window">
+        <div class="graph-window-header">
+          <span id="graph-title">Gráfica Estadística</span>
+          <button class="btn-close" data-action="close-graph">&times;</button>
+        </div>
+        <div class="graph-window-body">
+          <div class="graph-canvas-container">
+            <canvas id="graph-canvas" width="860" height="480"></canvas>
+          </div>
+        </div>
+        <div class="graph-window-footer">
+          <span style="font-size: 11.5px; color: #64748b;">Renderizado Canvas 2D Retina HiDPI</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-tool" data-action="download-graph">Descargar PNG</button>
+            <button class="btn-tool btn-primary" data-action="close-graph">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Status Footer -->
+  <footer>
+    <div class="status-left">
+      <span>Estado: <span class="badge-status">Listo</span></span>
+      <span id="status-dim">Dimensiones: 50 Filas × 10 Columnas</span>
+    </div>
+    <div>Software Estadístico Autónomo | Descomposición QR & Welford IEEE-754</div>
+  </footer>
+
+  <!-- ==================== MODAL DIALOGS ==================== -->
+  <div id="modals-container">
+
+    <!-- Modal: Estadísticas Descriptivas -->
+    <div class="modal-overlay" id="modal-descriptive">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Mostrar Estadísticas Descriptivas</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas disponibles:</label>
+            <div class="var-select-list" id="list-descriptive"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-desc-vars" data-list="list-descriptive">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variables (separadas por espacio):</label>
+              <input type="text" id="input-desc-vars" class="form-control" placeholder="ej. C1 C3">
+            </div>
+            <div style="margin-top: 4px; font-size: 11px; color: #64748b;">
+              Calcula: N, N*, Media, EE Media, Desv.Est., Varianza, CoefVar, Mín, Q1, Mediana, Q3, Máx, IQR, Asimetría y Curtosis (Algoritmo de Welford).
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-descriptive">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Prueba t de 1 Muestra -->
+    <div class="modal-overlay" id="modal-1sample-t">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Prueba t de una muestra</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-1sample-t"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-1t-var" data-list="list-1sample-t">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variable / Muestra:</label>
+              <input type="text" id="input-1t-var" class="form-control" placeholder="ej. C1">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Media hipotética (μ₀):</label>
+                <input type="number" id="input-1t-mu0" class="form-control" value="10.0" step="any">
+              </div>
+              <div class="form-group">
+                <label>Nivel de Confianza (%):</label>
+                <input type="number" id="input-1t-conf" class="form-control" value="95.0">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Hipótesis alterna (H₁):</label>
+              <select id="input-1t-alt" class="form-control">
+                <option value="not_equal">Media ≠ Media hipotética (Bilateral)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-1sample-t">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Prueba t de 2 Muestras -->
+    <div class="modal-overlay" id="modal-2sample-t">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Prueba t de dos muestras</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-2sample-t"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-2t-s1" data-list="list-2sample-t">Muestra 1 &gt;&gt;</button>
+            <button class="btn-select-var" data-action="select-var" data-target="input-2t-s2" data-list="list-2sample-t">Muestra 2 &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Muestra 1:</label>
+              <input type="text" id="input-2t-s1" class="form-control" placeholder="ej. C1">
+            </div>
+            <div class="form-group">
+              <label>Muestra 2:</label>
+              <input type="text" id="input-2t-s2" class="form-control" placeholder="ej. C3">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-2sample-t">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: ANOVA de 1 Factor -->
+    <div class="modal-overlay" id="modal-oneway-anova">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>ANOVA de un solo factor (One-Way)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-oneway-anova"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-anova-resp" data-list="list-oneway-anova">Respuesta &gt;&gt;</button>
+            <button class="btn-select-var" data-action="select-var" data-target="input-anova-factor" data-list="list-oneway-anova">Factor &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Respuesta (Datos continuos):</label>
+              <input type="text" id="input-anova-resp" class="form-control" placeholder="ej. C5 o 'C1 C3'">
+            </div>
+            <div class="form-group">
+              <label>Factor (Grupos / Tratamientos - Opcional):</label>
+              <input type="text" id="input-anova-factor" class="form-control" placeholder="ej. C4">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-oneway-anova">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Regresión Lineal -->
+    <div class="modal-overlay" id="modal-regression">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Ajustar Modelo de Regresión Lineal (Descomposición QR)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-regression"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-reg-y" data-list="list-regression">Resp. Y &gt;&gt;</button>
+            <button class="btn-select-var" data-action="select-var" data-target="input-reg-x" data-list="list-regression">Pred. X &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Respuesta Y (Variable dependiente):</label>
+              <input type="text" id="input-reg-y" class="form-control" placeholder="ej. C5">
+            </div>
+            <div class="form-group">
+              <label>Predictores continuos X (separados por espacio):</label>
+              <input type="text" id="input-reg-x" class="form-control" placeholder="ej. C6 C7">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-regression">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Cartas de Control Xbarra-R -->
+    <div class="modal-overlay" id="modal-xbar-r">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Gráfica Xbarra-R (Control Estadístico de Procesos)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-xbar-r"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-xbar-var" data-list="list-xbar-r">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Columna de observaciones:</label>
+              <input type="text" id="input-xbar-var" class="form-control" placeholder="ej. C1">
+            </div>
+            <div class="form-group">
+              <label>Tamaño del subgrupo (n):</label>
+              <input type="number" id="input-xbar-subgroup" class="form-control" value="5" min="2" max="25">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-xbar-r">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Gráfica I-MR -->
+    <div class="modal-overlay" id="modal-i-mr">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Gráfica I-MR (Valores Individuales y Rango Móvil)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-i-mr"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-imr-var" data-list="list-i-mr">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variable individual:</label>
+              <input type="text" id="input-imr-var" class="form-control" placeholder="ej. C1">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-i-mr">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Capacidad del Proceso -->
+    <div class="modal-overlay" id="modal-capability-analysis">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Análisis de Capacidad del Proceso (Normal)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-capability"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-cap-var" data-list="list-capability">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Columna de Datos:</label>
+              <input type="text" id="input-cap-var" class="form-control" placeholder="ej. C1">
+            </div>
+            <div class="form-group">
+              <label>Tamaño de subgrupo (o 1 si individuales):</label>
+              <input type="number" id="input-cap-subgroup" class="form-control" value="5" min="1" max="50">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Límite Inferior (LIE / LSL):</label>
+                <input type="number" id="input-cap-lsl" class="form-control" value="9.80" step="any">
+              </div>
+              <div class="form-group">
+                <label>Límite Superior (LSE / USL):</label>
+                <input type="number" id="input-cap-usl" class="form-control" value="10.20" step="any">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Objetivo / Target (Opcional):</label>
+              <input type="number" id="input-cap-target" class="form-control" value="10.00" step="any">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-capability">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Normalidad -->
+    <div class="modal-overlay" id="modal-normality-test">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Prueba de Normalidad (Anderson-Darling)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-normality"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-norm-var" data-list="list-normality">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variable a evaluar:</label>
+              <input type="text" id="input-norm-var" class="form-control" placeholder="ej. C1">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-normality">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Histograma -->
+    <div class="modal-overlay" id="modal-graph-histogram">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Histograma</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-histogram"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-hist-var" data-list="list-histogram">Seleccionar &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variable:</label>
+              <input type="text" id="input-hist-var" class="form-control" placeholder="ej. C1">
+            </div>
+            <label class="checkbox-group">
+              <input type="checkbox" id="input-hist-fit" checked> Con ajuste de curva normal
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-histogram">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Boxplot -->
+    <div class="modal-overlay" id="modal-graph-boxplot">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Gráfica de Caja (Boxplot)</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-boxplot"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-box-vars" data-list="list-boxplot">Variables &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variables (separadas por espacio):</label>
+              <input type="text" id="input-box-vars" class="form-control" placeholder="ej. C1 C3">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-boxplot">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Dispersión -->
+    <div class="modal-overlay" id="modal-graph-scatter">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Gráfica de Dispersión</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-scatter"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-scatter-y" data-list="list-scatter">Y &gt;&gt;</button>
+            <button class="btn-select-var" data-action="select-var" data-target="input-scatter-x" data-list="list-scatter">X &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Variable Y:</label>
+              <input type="text" id="input-scatter-y" class="form-control" placeholder="ej. C5">
+            </div>
+            <div class="form-group">
+              <label>Variable X:</label>
+              <input type="text" id="input-scatter-x" class="form-control" placeholder="ej. C6">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-scatter">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Pareto -->
+    <div class="modal-overlay" id="modal-graph-pareto">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Diagrama de Pareto</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-pareto"></div>
+            <button class="btn-select-var" data-action="select-var" data-target="input-pareto-cat" data-list="list-pareto">Defectos &gt;&gt;</button>
+            <button class="btn-select-var" data-action="select-var" data-target="input-pareto-freq" data-list="list-pareto">Frecuencias &gt;&gt;</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Datos de defectos / categorías:</label>
+              <input type="text" id="input-pareto-cat" class="form-control" placeholder="ej. C8">
+            </div>
+            <div class="form-group">
+              <label>Frecuencias (Opcional):</label>
+              <input type="text" id="input-pareto-freq" class="form-control" placeholder="ej. C9">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-pareto">Aceptar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Datos Aleatorios -->
+    <div class="modal-overlay" id="modal-random-data">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Generar Datos Aleatorios</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-inputs-box" style="flex:1;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Número de filas:</label>
+                <input type="number" id="input-rand-rows" class="form-control" value="50">
+              </div>
+              <div class="form-group">
+                <label>Columna destino:</label>
+                <input type="text" id="input-rand-col" class="form-control" value="C1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Distribución:</label>
+              <select id="input-rand-dist" class="form-control">
+                <option value="normal">Normal</option>
+                <option value="uniform">Uniforme</option>
+                <option value="exponential">Exponencial</option>
+              </select>
+            </div>
+            <div class="form-row" id="rand-param-row">
+              <div class="form-group">
+                <label id="lbl-param1">Media / Mín:</label>
+                <input type="number" id="input-rand-p1" class="form-control" value="100">
+              </div>
+              <div class="form-group">
+                <label id="lbl-param2">Desv.Est. / Máx:</label>
+                <input type="number" id="input-rand-p2" class="form-control" value="15">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-random-data">Generar</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Calculadora de Columnas -->
+    <div class="modal-overlay" id="modal-calculator">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <span>Calculadora de Columnas</span>
+          <button class="btn-close" data-action="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="var-list-box">
+            <label>Columnas:</label>
+            <div class="var-select-list" id="list-calc"></div>
+            <button class="btn-select-var" data-action="insert-calc-col">Insertar Columna</button>
+          </div>
+          <div class="modal-inputs-box">
+            <div class="form-group">
+              <label>Almacenar resultado en:</label>
+              <input type="text" id="input-calc-target" class="form-control" value="C10">
+            </div>
+            <div class="form-group">
+              <label>Expresión (ej. C1 * 2.5 + sqrt(C6)):</label>
+              <input type="text" id="input-calc-expr" class="form-control" placeholder="C1 + C3">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-dialog btn-dialog-primary" data-action="submit-calculator">Calcular</button>
+          <button class="btn-dialog btn-dialog-secondary" data-action="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT REFACTORED ARCHITECTURE ==================== -->
+  <script>
+    /**
+     * MODULE 1: MATHEMATICAL & NUMERICAL ENGINE
+     * Implements stable numerical algorithms (QR Householder, Acklam Probit, Lanczos Gamma, Continued Fractions).
+     */
+    const MathEngine = {
+      erf: (x) => {
+        const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+        const sign = x < 0 ? -1 : 1;
+        x = Math.abs(x);
+        const t = 1.0 / (1.0 + p * x);
+        return sign * (1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x));
+      },
+
+      normalCDF: (x, mean = 0, stdev = 1) => 0.5 * (1.0 + MathEngine.erf((x - mean) / (stdev * Math.SQRT2))),
+
+      normalInvCDF: (p, mean = 0, stdev = 1) => {
+        if (p <= 0 || p >= 1) return p <= 0 ? -Infinity : Infinity;
+        const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+        const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+        const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+        const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+        const q = p - 0.5;
+        let r, x;
+        if (Math.abs(q) <= 0.425) {
+          r = 0.180625 - q * q;
+          x = q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0);
+        } else {
+          r = q < 0 ? p : 1.0 - p;
+          r = Math.sqrt(-Math.log(r));
+          x = (((((c[0] * r + c[1]) * r + c[2]) * r + c[3]) * r + c[4]) * r + c[5]) / ((((d[0] * r + d[1]) * r + d[2]) * r + d[3]) * r + 1.0);
+          if (q < 0) x = -x;
+        }
+        return mean + stdev * x;
+      },
+
+      logGamma: (z) => {
+        const c = [57.1562356658629235, -59.5979603554754912, 14.1360979747417471, -0.491913816097620199, 0.0000339946499848118887, 0.0000465236289270485756, -0.0000983744753048795646, 0.000158088703224379414, -0.000210264441724104783, 0.000217439618115212643, -0.00016431810653676389, 0.0000844182239838527433, -0.0000261908384015814087, 0.00000368991826595316234];
+        if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - MathEngine.logGamma(1.0 - z);
+        z -= 1.0;
+        let base = z + 5.2421875, sum = 0.99999999999999709182;
+        for (let i = 0; i < c.length; i++) sum += c[i] / (z + i + 1.0);
+        return 0.5 * Math.log(2.0 * Math.PI) + (z + 0.5) * Math.log(base) - base + Math.log(sum);
+      },
+
+      ibeta: (a, b, x) => {
+        if (x <= 0.0) return 0.0;
+        if (x >= 1.0) return 1.0;
+        if (x > (a + 1.0) / (a + b + 2.0)) return 1.0 - MathEngine.ibeta(b, a, 1.0 - x);
+        const lbeta = MathEngine.logGamma(a) + MathEngine.logGamma(b) - MathEngine.logGamma(a + b);
+        const front = Math.exp(Math.log(x) * a + Math.log(1.0 - x) * b - lbeta) / a;
+        let c = 1.0, d = 1.0 / (1.0 - (a + b) * x / (a + 1.0)), h = d;
+        for (let m = 1; m <= 150; m++) {
+          let m2 = 2 * m, num = (m * (b - m) * x) / ((a + m2 - 1.0) * (a + m2));
+          d = 1.0 + num * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+          c = 1.0 + num / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+          d = 1.0 / d; h *= d * c;
+          num = -((a + m) * (a + b + m) * x) / ((a + m2) * (a + m2 + 1.0));
+          d = 1.0 + num * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+          c = 1.0 + num / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+          d = 1.0 / d; let delta = d * c; h *= delta;
+          if (Math.abs(delta - 1.0) < 1e-14) break;
+        }
+        return front * h;
+      },
+
+      studentTCDF: (t, df) => {
+        if (df <= 0) return NaN;
+        const x = df / (df + t * t);
+        const prob = 0.5 * MathEngine.ibeta(df / 2.0, 0.5, x);
+        return t > 0 ? 1.0 - prob : prob;
+      },
+
+      studentTPValue: (t, df) => (isNaN(t) || df <= 0) ? 1.0 : 2.0 * (1.0 - MathEngine.studentTCDF(Math.abs(t), df)),
+
+      studentTInvCDF: (p, df) => {
+        if (p <= 0 || p >= 1) return p <= 0 ? -Infinity : Infinity;
+        if (p === 0.5) return 0.0;
+        if (p > 0.5) return -MathEngine.studentTInvCDF(1.0 - p, df);
+        let low = -100.0, high = 0.0;
+        for (let iter = 0; iter < 60; iter++) {
+          const mid = (low + high) / 2.0;
+          if (MathEngine.studentTCDF(mid, df) < p) low = mid; else high = mid;
+        }
+        return (low + high) / 2.0;
+      },
+
+      fCDF: (f, df1, df2) => f <= 0 ? 0.0 : MathEngine.ibeta(df1 / 2.0, df2 / 2.0, (df1 * f) / (df1 * f + df2)),
+
+      fPValue: (f, df1, df2) => (f <= 0 || isNaN(f)) ? 1.0 : 1.0 - MathEngine.fCDF(f, df1, df2),
+
+      // Householder QR Decomposition Solver for Matrix Inversion & OLS Regression
+      // Solves X * beta = y directly without forming X^T X, avoiding condition number squaring.
+      qrSolve: (X, y) => {
+        const n = X.length, p = X[0].length;
+        let A = X.map(row => [...row]);
+        let Q = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1.0 : 0.0));
+
+        // Householder transformations
+        for (let k = 0; k < p; k++) {
+          let normX = 0;
+          for (let i = k; i < n; i++) normX += A[i][k] * A[i][k];
+          normX = Math.sqrt(normX);
+          if (normX < 1e-13) continue;
+
+          const alpha = (A[k][k] > 0 ? -1 : 1) * normX;
+          const u1 = A[k][k] - alpha;
+          let v = new Array(n).fill(0);
+          v[k] = 1.0;
+          for (let i = k + 1; i < n; i++) v[i] = A[i][k] / u1;
+
+          const betaH = -u1 / alpha;
+
+          // Apply to A
+          for (let j = k; j < p; j++) {
+            let tau = 0;
+            for (let i = k; i < n; i++) tau += v[i] * A[i][j];
+            for (let i = k; i < n; i++) A[i][j] -= betaH * tau * v[i];
+          }
+
+          // Accumulate Q
+          for (let j = 0; j < n; j++) {
+            let tau = 0;
+            for (let i = k; i < n; i++) tau += v[i] * Q[i][j];
+            for (let i = k; i < n; i++) Q[i][j] -= betaH * tau * v[i];
+          }
+        }
+
+        // Q^T * y
+        let Qty = new Array(p).fill(0);
+        for (let i = 0; i < p; i++) {
+          for (let j = 0; j < n; j++) Qty[i] += Q[i][j] * y[j];
+        }
+
+        // Back-substitution on R
+        let beta = new Array(p).fill(0);
+        for (let i = p - 1; i >= 0; i--) {
+          let sum = Qty[i];
+          for (let j = i + 1; j < p; j++) sum -= A[i][j] * beta[j];
+          beta[i] = sum / A[i][i];
+        }
+
+        // Calculate (R^T R)^(-1) diagonal elements for variance/SE of coefficients
+        let R_inv = Array.from({length: p}, () => new Array(p).fill(0));
+        for (let i = 0; i < p; i++) {
+          R_inv[i][i] = 1.0 / A[i][i];
+          for (let j = i - 1; j >= 0; j--) {
+            let sum = 0;
+            for (let k = j + 1; k <= i; k++) sum += A[j][k] * R_inv[k][i];
+            R_inv[j][i] = -sum / A[j][j];
+          }
+        }
+
+        let varDiag = new Array(p).fill(0);
+        for (let i = 0; i < p; i++) {
+          for (let k = 0; k < p; k++) varDiag[i] += R_inv[i][k] * R_inv[i][k];
+        }
+
+        return { beta, varDiag, R: A };
+      },
+
+      getSPCConstants: (n) => {
+        const table = {
+          2: { A2: 1.880, d2: 1.128, D3: 0, D4: 3.267 },
+          3: { A2: 1.023, d2: 1.693, D3: 0, D4: 2.574 },
+          4: { A2: 0.729, d2: 2.059, D3: 0, D4: 2.282 },
+          5: { A2: 0.577, d2: 2.326, D3: 0, D4: 2.114 },
+          6: { A2: 0.483, d2: 2.534, D3: 0, D4: 2.004 },
+          7: { A2: 0.419, d2: 2.704, D3: 0.076, D4: 1.924 },
+          8: { A2: 0.373, d2: 2.847, D3: 0.136, D4: 1.864 },
+          9: { A2: 0.337, d2: 2.970, D3: 0.184, D4: 1.816 },
+          10: { A2: 0.308, d2: 3.078, D3: 0.223, D4: 1.777 }
+        };
+        return table[n] || { A2: 3.0 / ((3.0 + 0.1*(n-10)) * Math.sqrt(n)), d2: 3.0 + 0.1*(n-10), D3: 0, D4: 2.0 };
+      }
+    };
+
+    /**
+     * MODULE 2: STATISTICAL ACCUMULATION ENGINE (WELFORD ALGORITHM)
+     * Computes Mean, Variance, StDev, Skewness, Kurtosis in a single stable pass.
+     */
+    const StatEngine = {
+      computeStats: (arr) => {
+        if (!arr || arr.length === 0) return { n: 0, mean: 0, variance: 0, stdev: 0, se: 0, min: 0, q1: 0, median: 0, q3: 0, max: 0, iqr: 0, skewness: 0, kurtosis: 0 };
+        const n = arr.length;
+        let mean = 0, M2 = 0, M3 = 0, M4 = 0;
+
+        for (let i = 0; i < n; i++) {
+          const x = arr[i];
+          const k = i + 1;
+          const delta = x - mean;
+          const delta_n = delta / k;
+          const delta_n2 = delta_n * delta_n;
+          const term1 = delta * delta_n * (k - 1);
+
+          mean += delta_n;
+          M4 += term1 * delta_n2 * (k * k - 3 * k + 3) + 6 * delta_n2 * M2 - 4 * delta_n * M3;
+          M3 += term1 * delta_n * (k - 2) - 3 * delta_n * M2;
+          M2 += term1;
+        }
+
+        const variance = n > 1 ? M2 / (n - 1) : 0;
+        const stdev = Math.sqrt(variance);
+        const se = stdev / Math.sqrt(n);
+        const skewness = (n > 2 && variance > 0) ? (Math.sqrt(n * (n - 1)) / (n - 2)) * (M3 / Math.pow(M2, 1.5)) * Math.sqrt(n) : 0;
+        const kurtosis = (n > 3 && variance > 0) ? ((n - 1) / ((n - 2) * (n - 3))) * ((n + 1) * (M4 / (variance * variance * (n - 1))) - 3 * (n - 1)) : 0;
+
+        // Quantiles
+        const s = [...arr].sort((a, b) => a - b);
+        const getPct = (p) => {
+          const pos = (n - 1) * p;
+          const b = Math.floor(pos), r = pos - b;
+          return s[b + 1] !== undefined ? s[b] + r * (s[b + 1] - s[b]) : s[b];
+        };
+
+        const min = s[0], q1 = getPct(0.25), median = getPct(0.50), q3 = getPct(0.75), max = s[n - 1];
+        return { n, mean, variance, stdev, se, min, q1, median, q3, max, iqr: q3 - q1, skewness, kurtosis, sorted: s };
+      },
+
+      andersonDarling: (data) => {
+        const stats = StatEngine.computeStats(data);
+        const sorted = stats.sorted, n = stats.n;
+        if (n < 5 || stats.stdev === 0) return { A2: 0, A2Star: 0, pValue: 1.0, mean: stats.mean, stdev: stats.stdev };
+
+        let sum = 0;
+        for (let i = 1; i <= n; i++) {
+          const Fi = Math.max(1e-12, Math.min(1 - 1e-12, MathEngine.normalCDF(sorted[i - 1], stats.mean, stats.stdev)));
+          const Fni = Math.max(1e-12, Math.min(1 - 1e-12, MathEngine.normalCDF(sorted[n - i], stats.mean, stats.stdev)));
+          sum += (2 * i - 1) * (Math.log(Fi) + Math.log(1 - Fni));
+        }
+
+        const A2 = -n - (1.0 / n) * sum;
+        const A2Star = A2 * (1.0 + 0.75 / n + 2.25 / (n * n));
+        let pVal = 0;
+        if (A2Star >= 0.600) pVal = Math.exp(1.2937 - 5.709 * A2Star + 0.0186 * A2Star * A2Star);
+        else if (A2Star > 0.340) pVal = Math.exp(0.9177 - 4.279 * A2Star - 1.38 * A2Star * A2Star);
+        else if (A2Star > 0.200) pVal = 1.0 - Math.exp(-8.318 + 42.796 * A2Star - 59.938 * A2Star * A2Star);
+        else pVal = 1.0 - Math.exp(-13.436 + 101.14 * A2Star - 223.73 * A2Star * A2Star);
+
+        return { A2, A2Star, pValue: Math.max(0.0001, Math.min(0.9999, pVal)), mean: stats.mean, stdev: stats.stdev };
+      }
+    };
+
+    /**
+     * MODULE 3: DATA STORE & GRID CONTROLLER
+     * Manages spreadsheet cells, fast array vectorization, and targeted DOM updates.
+     */
+    const DataStore = {
+      rows: 50,
+      cols: 12,
+      names: {},
+      grid: [],
+
+      init: (r = 50, c = 12) => {
+        DataStore.rows = r;
+        DataStore.cols = c;
+        DataStore.names = {};
+        DataStore.grid = Array.from({length: r}, () => new Array(c).fill(''));
+        DataStore.renderFullGrid();
+        DataStore.updateStatus();
+      },
+
+      renderFullGrid: () => {
+        const table = document.getElementById('grid-table');
+        table.innerHTML = '';
+
+        const thead = document.createElement('thead');
+        const hRow = document.createElement('tr');
+        const cTh = document.createElement('th');
+        cTh.className = 'corner-header';
+        hRow.appendChild(cTh);
+
+        for (let c = 0; c < DataStore.cols; c++) {
+          const th = document.createElement('th');
+          const colId = `C${c + 1}`;
+          const nameVal = DataStore.names[c] || '';
+          th.innerHTML = `<span class="col-id-label">${colId}</span><input type="text" class="col-name-input" data-col="${c}" value="${nameVal}" placeholder="Nombre">`;
+          hRow.appendChild(th);
+        }
+        thead.appendChild(hRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        for (let r = 0; r < DataStore.rows; r++) {
+          const tr = document.createElement('tr');
+          const rNum = document.createElement('td');
+          rNum.className = 'row-num';
+          rNum.innerText = r + 1;
+          tr.appendChild(rNum);
+
+          for (let c = 0; c < DataStore.cols; c++) {
+            const td = document.createElement('td');
+            const val = DataStore.grid[r][c];
+            td.innerHTML = `<input type="text" class="grid-cell-input" data-row="${r}" data-col="${c}" value="${val}">`;
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+      },
+
+      setCell: (r, c, val) => {
+        if (r < DataStore.rows && c < DataStore.cols) {
+          DataStore.grid[r][c] = val.trim();
+          DataStore.updateStatus();
+        }
+      },
+
+      setColName: (c, name) => {
+        DataStore.names[c] = name.trim();
+        UIApp.updateVariablePickers();
+      },
+
+      insertCol: () => {
+        DataStore.cols += 1;
+        for (let r = 0; r < DataStore.rows; r++) DataStore.grid[r].push('');
+        DataStore.renderFullGrid();
+        DataStore.updateStatus();
+        UIApp.updateVariablePickers();
+      },
+
+      insertRows: (cnt = 10) => {
+        for (let i = 0; i < cnt; i++) {
+          DataStore.grid.push(new Array(DataStore.cols).fill(''));
+        }
+        DataStore.rows += cnt;
+        DataStore.renderFullGrid();
+        DataStore.updateStatus();
+      },
+
+      getNumbers: (colRef) => {
+        const idx = DataStore.parseColIndex(colRef);
+        if (idx === -1 || idx >= DataStore.cols) return [];
+        let nums = [];
+        for (let r = 0; r < DataStore.rows; r++) {
+          const v = parseFloat(DataStore.grid[r][idx]);
+          if (!isNaN(v)) nums.push(v);
+        }
+        return nums;
+      },
+
+      getValues: (colRef) => {
+        const idx = DataStore.parseColIndex(colRef);
+        if (idx === -1 || idx >= DataStore.cols) return [];
+        let vals = [];
+        for (let r = 0; r < DataStore.rows; r++) {
+          const v = DataStore.grid[r][idx];
+          if (v !== '') vals.push(v);
+        }
+        return vals;
+      },
+
+      setColumnData: (colRef, dataArray, customName = null) => {
+        const idx = DataStore.parseColIndex(colRef);
+        if (idx === -1) return;
+        while (idx >= DataStore.cols) DataStore.insertCol();
+        if (dataArray.length > DataStore.rows) DataStore.insertRows(dataArray.length - DataStore.rows + 5);
+
+        for (let r = 0; r < dataArray.length; r++) {
+          DataStore.grid[r][idx] = dataArray[r].toString();
+        }
+        if (customName) DataStore.names[idx] = customName;
+
+        DataStore.renderFullGrid();
+        DataStore.updateStatus();
+        UIApp.updateVariablePickers();
+      },
+
+      parseColIndex: (ref) => {
+        if (!ref) return -1;
+        const str = ref.trim();
+        const m = str.match(/^C(\d+)$/i);
+        if (m) return parseInt(m[1]) - 1;
+        for (let c = 0; c < DataStore.cols; c++) {
+          if (DataStore.names[c] && DataStore.names[c].toLowerCase() === str.toLowerCase()) return c;
+        }
+        return -1;
+      },
+
+      updateStatus: () => {
+        let fR = 0, fC = 0;
+        for (let r = 0; r < DataStore.rows; r++) {
+          let has = false;
+          for (let c = 0; c < DataStore.cols; c++) {
+            if (DataStore.grid[r][c] !== '') { has = true; fC = Math.max(fC, c + 1); }
+          }
+          if (has) fR = r + 1;
+        }
+        document.getElementById('status-dim').innerText = `Filas con datos: ${fR} | Columnas activas: ${fC}`;
+      }
+    };
+
+    /**
+     * MODULE 4: RETINA HiDPI CANVAS CHART ENGINE
+     * Produces razor-sharp vector-quality charts scaled to device DPI.
+     */
+    const ChartEngine = {
+      getRetinaContext: () => {
+        const canvas = document.getElementById('graph-canvas');
+        const container = canvas.parentElement;
+        const cssWidth = Math.min(860, container.clientWidth > 0 ? container.clientWidth - 10 : 860);
+        const cssHeight = Math.max(320, Math.round(cssWidth * 0.56));
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+        canvas.style.width = cssWidth + 'px';
+        canvas.style.height = cssHeight + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.resetTransform && ctx.resetTransform();
+        ctx.scale(dpr, dpr);
+
+        ctx.clearRect(0, 0, cssWidth, cssHeight);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+        return { canvas, ctx, W: cssWidth, H: cssHeight };
+      },
+
+      drawHistogram: (data, title, withFit = true) => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const margin = { top: 50, right: 40, bottom: 50, left: 55 };
+        const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
+        const stats = StatEngine.computeStats(data);
+        const numBins = Math.max(5, Math.min(20, Math.ceil(1 + 3.322 * Math.log10(stats.n))));
+        const binW = (stats.max - stats.min) / numBins;
+
+        let bins = new Array(numBins).fill(0);
+        data.forEach(x => {
+          let b = Math.floor((x - stats.min) / binW);
+          if (b >= numBins) b = numBins - 1;
+          bins[b]++;
+        });
+        const maxCount = Math.max(...bins);
+
+        // Header
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Histograma de ${title}`, W / 2, 24);
+        ctx.font = '11px sans-serif'; ctx.fillStyle = '#64748b';
+        ctx.fillText(`Media: ${stats.mean.toFixed(3)}   Desv.Est: ${stats.stdev.toFixed(3)}   N = ${stats.n}`, W / 2, 40);
+
+        // Axes
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.beginPath();
+        ctx.moveTo(margin.left, margin.top); ctx.lineTo(margin.left, margin.top + plotH); ctx.lineTo(margin.left + plotW, margin.top + plotH); ctx.stroke();
+
+        // Bars
+        for (let i = 0; i < numBins; i++) {
+          const x0 = margin.left + (i * plotW) / numBins, bWidth = plotW / numBins - 2;
+          const bH = (bins[i] / (maxCount * 1.15)) * plotH, y0 = margin.top + plotH - bH;
+          ctx.fillStyle = '#60a5fa'; ctx.fillRect(x0, y0, bWidth, bH);
+          ctx.strokeStyle = '#1d4ed8'; ctx.strokeRect(x0, y0, bWidth, bH);
+        }
+
+        // Fit Curve
+        if (withFit && stats.stdev > 0) {
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.2; ctx.beginPath();
+          for (let px = 0; px <= plotW; px += 3) {
+            const xVal = stats.min + (px / plotW) * (stats.max - stats.min);
+            const z = (xVal - stats.mean) / stats.stdev;
+            const pdf = (1.0 / (stats.stdev * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+            const py = margin.top + plotH - ((pdf * stats.n * binW) / (maxCount * 1.15)) * plotH;
+            if (px === 0) ctx.moveTo(margin.left + px, py); else ctx.lineTo(margin.left + px, py);
+          }
+          ctx.stroke();
+        }
+      },
+
+      drawProbabilityPlot: (data, title = 'Normal') => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const rightPad = W < 600 ? 120 : 180;
+        const margin = { top: 45, right: rightPad, bottom: 45, left: 55 };
+        const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
+        const ad = StatEngine.andersonDarling(data);
+        const stats = StatEngine.computeStats(data);
+
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Gráfica de Probabilidad Normal: ${title}`, margin.left + plotW / 2, 24);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.strokeRect(margin.left, margin.top, plotW, plotH);
+
+        const zMin = -2.6, zMax = 2.6;
+        const xMin = stats.min - 0.5 * stats.stdev, xMax = stats.max + 0.5 * stats.stdev;
+
+        // Line
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.beginPath();
+        ctx.moveTo(margin.left + ((stats.mean - 2.5 * stats.stdev - xMin) / (xMax - xMin)) * plotW, margin.top + plotH - ((-2.5 - zMin) / (zMax - zMin)) * plotH);
+        ctx.lineTo(margin.left + ((stats.mean + 2.5 * stats.stdev - xMin) / (xMax - xMin)) * plotW, margin.top + plotH - ((2.5 - zMin) / (zMax - zMin)) * plotH);
+        ctx.stroke();
+
+        // Points
+        ctx.fillStyle = '#2563eb';
+        for (let i = 1; i <= stats.n; i++) {
+          const z = MathEngine.normalInvCDF((i - 0.375) / (stats.n + 0.25));
+          ctx.beginPath();
+          ctx.arc(margin.left + ((stats.sorted[i - 1] - xMin) / (xMax - xMin)) * plotW, margin.top + plotH - ((z - zMin) / (zMax - zMin)) * plotH, 3, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+
+        // Info Box
+        const bX = W - margin.right + 10, bY = margin.top, bW = rightPad - 15;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bX, bY, bW, 125); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(bX, bY, bW, 125);
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(`Media: ${stats.mean.toFixed(3)}`, bX + 6, bY + 24);
+        ctx.fillText(`Desv.Est: ${stats.stdev.toFixed(3)}`, bX + 6, bY + 46);
+        ctx.fillText(`N: ${stats.n}`, bX + 6, bY + 68);
+        ctx.fillText(`AD: ${ad.A2.toFixed(3)}`, bX + 6, bY + 90);
+        ctx.fillText(`Valor p: ${ad.pValue.toFixed(4)}`, bX + 6, bY + 112);
+      },
+
+      drawDualControlChart: (c1Data, c1CL, c1UCL, c1LCL, c2Data, c2CL, c2UCL, c2LCL, c1Title, c2Title) => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const rightPad = W < 600 ? 70 : 90;
+        const margin = { top: 35, right: rightPad, bottom: 35, left: 50 };
+        const singleH = (H - margin.top - margin.bottom - 30) / 2, plotW = W - margin.left - margin.right;
+
+        function renderSingle(data, cl, ucl, lcl, title, yOffset) {
+          const yMin = Math.min(lcl, ...data) * 0.98, yMax = Math.max(ucl, ...data) * 1.02;
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(title, margin.left, yOffset - 6);
+          ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(margin.left, yOffset, plotW, singleH);
+
+          const getY = (val) => yOffset + singleH - ((val - yMin) / (yMax - yMin)) * singleH;
+          const getX = (idx) => margin.left + (idx / (data.length - 1 || 1)) * plotW;
+
+          ctx.strokeStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(margin.left, getY(cl)); ctx.lineTo(margin.left + plotW, getY(cl)); ctx.stroke();
+          ctx.strokeStyle = '#dc2626'; ctx.setLineDash([3, 3]); ctx.beginPath();
+          ctx.moveTo(margin.left, getY(ucl)); ctx.lineTo(margin.left + plotW, getY(ucl));
+          ctx.moveTo(margin.left, getY(lcl)); ctx.lineTo(margin.left + plotW, getY(lcl));
+          ctx.stroke(); ctx.setLineDash([]);
+
+          ctx.strokeStyle = '#2563eb'; ctx.beginPath();
+          data.forEach((v, i) => { if (i === 0) ctx.moveTo(getX(i), getY(v)); else ctx.lineTo(getX(i), getY(v)); }); ctx.stroke();
+          data.forEach((v, i) => {
+            ctx.fillStyle = (v > ucl || v < lcl) ? '#dc2626' : '#2563eb';
+            ctx.beginPath(); ctx.arc(getX(i), getY(v), 3, 0, 2 * Math.PI); ctx.fill();
+          });
+
+          ctx.fillStyle = '#dc2626'; ctx.font = '9.5px sans-serif';
+          ctx.fillText(`LCS: ${ucl.toFixed(2)}`, margin.left + plotW + 4, getY(ucl) + 3);
+          ctx.fillStyle = '#16a34a'; ctx.fillText(`LC: ${cl.toFixed(2)}`, margin.left + plotW + 4, getY(cl) + 3);
+          ctx.fillStyle = '#dc2626'; ctx.fillText(`LCI: ${lcl.toFixed(2)}`, margin.left + plotW + 4, getY(lcl) + 3);
+        }
+
+        renderSingle(c1Data, c1CL, c1UCL, c1LCL, c1Title, margin.top);
+        renderSingle(c2Data, c2CL, c2UCL, c2LCL, c2Title, margin.top + singleH + 28);
+      },
+
+      drawCapabilityPlot: (data, mean, sWithin, sOverall, lsl, usl, target, cp, cpk, pp, ppk) => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const rightPad = W < 600 ? 120 : 170;
+        const margin = { top: 40, right: rightPad, bottom: 40, left: 50 };
+        const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
+        const stats = StatEngine.computeStats(data);
+
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Capacidad del Proceso (Normal)', margin.left + plotW / 2, 22);
+        ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(margin.left, margin.top, plotW, plotH);
+
+        const xMin = Math.min(stats.min, lsl !== null ? lsl : stats.min) - 0.8 * sOverall;
+        const xMax = Math.max(stats.max, usl !== null ? usl : stats.max) + 0.8 * sOverall;
+        const getX = (val) => margin.left + ((val - xMin) / (xMax - xMin)) * plotW;
+
+        if (lsl !== null) {
+          ctx.strokeStyle = '#dc2626'; ctx.setLineDash([3, 3]); ctx.beginPath();
+          ctx.moveTo(getX(lsl), margin.top); ctx.lineTo(getX(lsl), margin.top + plotH); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.font = '9.5px sans-serif'; ctx.fillText(`LIE=${lsl}`, getX(lsl) - 8, margin.top - 4);
+        }
+        if (usl !== null) {
+          ctx.strokeStyle = '#dc2626'; ctx.setLineDash([3, 3]); ctx.beginPath();
+          ctx.moveTo(getX(usl), margin.top); ctx.lineTo(getX(usl), margin.top + plotH); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.font = '9.5px sans-serif'; ctx.fillText(`LSE=${usl}`, getX(usl) - 8, margin.top - 4);
+        }
+        ctx.setLineDash([]);
+
+        const bX = W - margin.right + 8, bY = margin.top, bW = rightPad - 12;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bX, bY, bW, plotH); ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(bX, bY, bW, plotH);
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(`Media: ${mean.toFixed(2)}`, bX + 6, bY + 22);
+        ctx.fillText(`s(Dentro): ${sWithin.toFixed(2)}`, bX + 6, bY + 42);
+        ctx.fillText(`s(General): ${sOverall.toFixed(2)}`, bX + 6, bY + 62);
+        ctx.fillText(`Cp:  ${cp !== null ? cp.toFixed(2) : '*'}`, bX + 6, bY + 95);
+        ctx.fillText(`Cpk: ${cpk !== null ? cpk.toFixed(2) : '*'}`, bX + 6, bY + 115);
+        ctx.fillText(`Pp:  ${pp !== null ? pp.toFixed(2) : '*'}`, bX + 6, bY + 145);
+        ctx.fillText(`Ppk: ${ppk !== null ? ppk.toFixed(2) : '*'}`, bX + 6, bY + 165);
+      },
+
+      drawBoxPlot: (series) => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const margin = { top: 40, right: 40, bottom: 50, left: 55 };
+        const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
+
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Gráfica de Caja (Boxplot)', W / 2, 24);
+        ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(margin.left, margin.top, plotW, plotH);
+
+        let gMin = Infinity, gMax = -Infinity;
+        series.forEach(s => {
+          const stats = StatEngine.computeStats(s.data);
+          gMin = Math.min(gMin, stats.min); gMax = Math.max(gMax, stats.max);
+        });
+        const pad = (gMax - gMin) * 0.1 || 1; gMin -= pad; gMax += pad;
+        const getY = (val) => margin.top + plotH - ((val - gMin) / (gMax - gMin)) * plotH;
+        const colW = plotW / series.length;
+
+        series.forEach((s, i) => {
+          const stats = StatEngine.computeStats(s.data);
+          const cX = margin.left + i * colW + colW / 2, bW = Math.min(60, colW * 0.5);
+          ctx.fillStyle = '#bfdbfe'; ctx.fillRect(cX - bW/2, getY(stats.q3), bW, getY(stats.q1) - getY(stats.q3));
+          ctx.strokeStyle = '#1d4ed8'; ctx.strokeRect(cX - bW/2, getY(stats.q3), bW, getY(stats.q1) - getY(stats.q3));
+          ctx.strokeStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(cX - bW/2, getY(stats.median)); ctx.lineTo(cX + bW/2, getY(stats.median)); ctx.stroke();
+          ctx.fillStyle = '#1e293b'; ctx.font = '10.5px sans-serif'; ctx.fillText(s.name, cX, margin.top + plotH + 18);
+        });
+      },
+
+      drawScatterPlot: (xData, yData, xName, yName) => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const margin = { top: 40, right: 40, bottom: 50, left: 55 };
+        const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
+
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Dispersión: ${yName} vs ${xName}`, W / 2, 24);
+        ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(margin.left, margin.top, plotW, plotH);
+
+        const xMin = Math.min(...xData), xMax = Math.max(...xData);
+        const yMin = Math.min(...yData), yMax = Math.max(...yData);
+        const getX = (x) => margin.left + ((x - xMin) / (xMax - xMin || 1)) * plotW;
+        const getY = (y) => margin.top + plotH - ((y - yMin) / (yMax - yMin || 1)) * plotH;
+
+        ctx.fillStyle = '#2563eb';
+        for (let i = 0; i < xData.length; i++) {
+          ctx.beginPath(); ctx.arc(getX(xData[i]), getY(yData[i]), 3.5, 0, 2 * Math.PI); ctx.fill();
+        }
+      },
+
+      drawParetoChart: (countsMap, title) => {
+        const { ctx, W, H } = ChartEngine.getRetinaContext();
+        const margin = { top: 40, right: 50, bottom: 55, left: 50 };
+        const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
+
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`Diagrama de Pareto de ${title}`, W / 2, 24);
+        ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(margin.left, margin.top, plotW, plotH);
+
+        let entries = Object.entries(countsMap).sort((a, b) => b[1] - a[1]);
+        const total = entries.reduce((acc, e) => acc + e[1], 0), barW = plotW / entries.length;
+
+        entries.forEach(([cat, freq], i) => {
+          const bH = (freq / total) * plotH, xPos = margin.left + i * barW + 3, yPos = margin.top + plotH - bH;
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(xPos, yPos, barW - 6, bH);
+          ctx.strokeStyle = '#0284c7'; ctx.strokeRect(xPos, yPos, barW - 6, bH);
+          ctx.fillStyle = '#0f172a'; ctx.font = '10px sans-serif'; ctx.fillText(cat.substring(0, 10), xPos + (barW - 6) / 2, margin.top + plotH + 16);
+        });
+      }
+    };
+
+    /**
+     * MODULE 5: UI CONTROLLER & EVENT BUS (CLEAN SEPARATION OF CONCERNS)
+     * Handles modal routing, menu toggling, and procedure dispatching without inline event spaghetti.
+     */
+    const UIApp = {
+      init: () => {
+        DataStore.init(50, 10);
+        UIApp.bindGlobalEvents();
+        UIApp.loadMasterDataset();
+      },
+
+      bindGlobalEvents: () => {
+        // Menu item click
+        document.getElementById('app-menu-bar').addEventListener('click', (e) => {
+          const menuItem = e.target.closest('.menu-item');
+          if (menuItem) {
+            e.stopPropagation();
+            const menuId = menuItem.getAttribute('data-menu');
+            const targetMenu = document.getElementById(menuId);
+            const isShown = targetMenu.classList.contains('show');
+            UIApp.closeAllMenus();
+            if (!isShown) {
+              targetMenu.classList.add('show');
+              menuItem.classList.add('active');
+            }
+          }
+        });
+
+        // Close menus on outside click
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.menu-item')) {
+            UIApp.closeAllMenus();
+          }
+        });
+
+        // Delegate data-action and data-modal clicks
+        document.addEventListener('click', (e) => {
+          const btnAction = e.target.closest('[data-action]');
+          if (btnAction) {
+            const action = btnAction.getAttribute('data-action');
+            UIApp.handleAction(action, btnAction, e);
+          }
+
+          const btnModal = e.target.closest('[data-modal]');
+          if (btnModal) {
+            const modalId = btnModal.getAttribute('data-modal');
+            UIApp.openModal(modalId);
+          }
+
+          const btnTab = e.target.closest('[data-tab]');
+          if (btnTab) {
+            const tab = btnTab.getAttribute('data-tab');
+            UIApp.switchMobileTab(tab);
+          }
+        });
+
+        // Grid cell editing delegation
+        document.getElementById('grid-table').addEventListener('change', (e) => {
+          if (e.target.classList.contains('grid-cell-input')) {
+            const r = parseInt(e.target.dataset.row);
+            const c = parseInt(e.target.dataset.col);
+            DataStore.setCell(r, c, e.target.value);
+          } else if (e.target.classList.contains('col-name-input')) {
+            const c = parseInt(e.target.dataset.col);
+            DataStore.setColName(c, e.target.value);
+          }
+        });
+
+        // File input listener
+        document.getElementById('file-input').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (evt) => UIApp.importCSV(evt.target.result, file.name);
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      },
+
+      closeAllMenus: () => {
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+        document.querySelectorAll('.menu-item').forEach(mi => mi.classList.remove('active'));
+      },
+
+      openModal: (modalId) => {
+        UIApp.closeAllMenus();
+        UIApp.updateVariablePickers();
+        const el = document.getElementById(modalId);
+        if (el) el.style.display = 'flex';
+      },
+
+      closeModal: (modalId) => {
+        const el = document.getElementById(modalId);
+        if (el) el.style.display = 'none';
+      },
+
+      switchMobileTab: (tab) => {
+        const paneSession = document.getElementById('pane-session');
+        const paneWorksheet = document.getElementById('pane-worksheet');
+        const btnSession = document.getElementById('tab-btn-session');
+        const btnWorksheet = document.getElementById('tab-btn-worksheet');
+
+        if (tab === 'session') {
+          paneSession.classList.remove('mobile-hidden');
+          paneWorksheet.classList.add('mobile-hidden');
+          btnSession.classList.add('active');
+          btnWorksheet.classList.remove('active');
+        } else {
+          paneWorksheet.classList.remove('mobile-hidden');
+          paneSession.classList.add('mobile-hidden');
+          btnWorksheet.classList.add('active');
+          btnSession.classList.remove('active');
+        }
+      },
+
+      handleAction: (action, el, event) => {
+        UIApp.closeAllMenus();
+
+        switch (action) {
+          case 'close-modal':
+            const modal = el.closest('.modal-overlay');
+            if (modal) modal.style.display = 'none';
+            break;
+          case 'close-graph':
+            document.getElementById('graph-pane').style.display = 'none';
+            break;
+          case 'download-graph':
+            const a = document.createElement('a');
+            a.download = 'grafica_estadistica.png';
+            a.href = document.getElementById('graph-canvas').toDataURL('image/png');
+            a.click();
+            break;
+          case 'load-sample':
+            const sampleType = el.getAttribute('data-sample');
+            UIApp.loadSample(sampleType);
+            break;
+          case 'new-worksheet':
+            if (confirm("¿Crear nuevo proyecto? Se limpiarán la sesión y los datos.")) {
+              DataStore.init(50, 10);
+              UIApp.clearSession();
+            }
+            break;
+          case 'clear-worksheet':
+            if (confirm("¿Reiniciar la hoja de trabajo?")) {
+              DataStore.init(50, 10);
+              UIApp.appendSession("--- Hoja de trabajo reiniciada ---");
+            }
+            break;
+          case 'insert-column':
+            DataStore.insertCol();
+            break;
+          case 'insert-rows':
+            const cnt = parseInt(el.getAttribute('data-count')) || 10;
+            DataStore.insertRows(cnt);
+            break;
+          case 'open-csv':
+            document.getElementById('file-input').click();
+            break;
+          case 'export-csv':
+            UIApp.exportCSV();
+            break;
+          case 'copy-session':
+            navigator.clipboard.writeText(document.getElementById('session-output').innerText).then(() => alert("Copiado al portapapeles."));
+            break;
+          case 'clear-session':
+            UIApp.clearSession();
+            break;
+          case 'print-report':
+            window.print();
+            break;
+          case 'show-guide':
+            UIApp.showMasterGuide();
+            break;
+          case 'show-about':
+            alert("Software Estadístico Web v3.0\nMotor Numérico de Alto Rendimiento (QR Householder & Welford).\n100% Client-Side / 0 Tokens.");
+            break;
+          case 'select-var':
+            const targetId = el.getAttribute('data-target');
+            const listId = el.getAttribute('data-list');
+            const sel = document.querySelector(`#${listId} .var-option.selected`);
+            if (sel) {
+              const inp = document.getElementById(targetId);
+              if (inp) inp.value = inp.value.trim() === '' ? sel.dataset.colId : inp.value + ' ' + sel.dataset.colId;
+            }
+            break;
+          case 'insert-calc-col':
+            const selCalc = document.querySelector('#list-calc .var-option.selected');
+            if (selCalc) {
+              const inp = document.getElementById('input-calc-expr');
+              inp.value += selCalc.dataset.colId;
+            }
+            break;
+
+          // Procedure Submissions
+          case 'submit-descriptive':
+            UIApp.runDescriptive();
+            break;
+          case 'submit-1sample-t':
+            UIApp.run1SampleT();
+            break;
+          case 'submit-2sample-t':
+            UIApp.run2SampleT();
+            break;
+          case 'submit-oneway-anova':
+            UIApp.runOneWayANOVA();
+            break;
+          case 'submit-regression':
+            UIApp.runRegression();
+            break;
+          case 'submit-xbar-r':
+            UIApp.runXbarR();
+            break;
+          case 'submit-i-mr':
+            UIApp.runIMR();
+            break;
+          case 'submit-capability':
+            UIApp.runCapability();
+            break;
+          case 'submit-normality':
+            UIApp.runNormality();
+            break;
+          case 'submit-histogram':
+            UIApp.runHistogram();
+            break;
+          case 'submit-boxplot':
+            UIApp.runBoxplot();
+            break;
+          case 'submit-scatter':
+            UIApp.runScatter();
+            break;
+          case 'submit-pareto':
+            UIApp.runPareto();
+            break;
+          case 'submit-random-data':
+            UIApp.runRandomData();
+            break;
+          case 'submit-calculator':
+            UIApp.runCalculator();
+            break;
+        }
+      },
+
+      updateVariablePickers: () => {
+        const pickerIds = ['list-descriptive', 'list-1sample-t', 'list-2sample-t', 'list-oneway-anova', 'list-regression', 'list-xbar-r', 'list-i-mr', 'list-capability', 'list-normality', 'list-histogram', 'list-boxplot', 'list-scatter', 'list-pareto', 'list-calc'];
+        pickerIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.innerHTML = '';
+          for (let c = 0; c < DataStore.cols; c++) {
+            const opt = document.createElement('div');
+            opt.className = 'var-option';
+            const colId = `C${c + 1}`;
+            opt.innerText = DataStore.names[c] ? `${colId}  ${DataStore.names[c]}` : colId;
+            opt.dataset.colId = colId;
+            opt.onclick = () => {
+              Array.from(el.children).forEach(ch => ch.classList.remove('selected'));
+              opt.classList.add('selected');
+            };
+            el.appendChild(opt);
+          }
+        });
+      },
+
+      appendSession: (htmlContent, title = null) => {
+        const session = document.getElementById('session-output');
+        if (title) {
+          const t = document.createElement('div');
+          t.className = 'session-title';
+          t.innerText = title;
+          session.appendChild(t);
+        }
+        const b = document.createElement('div');
+        b.innerHTML = htmlContent;
+        session.appendChild(b);
+        session.scrollTop = session.scrollHeight;
+      },
+
+      clearSession: () => {
+        document.getElementById('session-output').innerHTML = `<div style="color:#64748b;font-size:11.5px;margin-bottom:8px;">*** Software Estadístico Web - Motor 100% en Navegador (0 Tokens) ***</div><div>Ventana de sesión limpia. Listo para nuevos análisis.</div><div>-----------------------------------------------------------------------</div>`;
+      },
+
+      showGraph: (title) => {
+        document.getElementById('graph-title').innerText = title;
+        document.getElementById('graph-pane').style.display = 'flex';
+      },
+
+      exportCSV: () => {
+        let rows = [], head = [];
+        for (let c = 0; c < DataStore.cols; c++) head.push(DataStore.names[c] || `C${c + 1}`);
+        rows.push(head.join(','));
+        for (let r = 0; r < DataStore.rows; r++) {
+          let row = [], has = false;
+          for (let c = 0; c < DataStore.cols; c++) {
+            let v = DataStore.grid[r][c];
+            if (v !== '') has = true;
+            row.push(`"${v}"`);
+          }
+          if (has) rows.push(row.join(','));
+        }
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'datos_estadisticos.csv'; a.click();
+      },
+
+      importCSV: (text, filename) => {
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length === 0) return;
+        const fCells = lines[0].split(/[\t,;]/);
+        let isHead = fCells.filter(c => isNaN(parseFloat(c.trim()))).length > fCells.length / 2;
+
+        DataStore.init(Math.max(50, lines.length + 10), Math.max(10, fCells.length + 2));
+        let start = 0;
+        if (isHead) {
+          fCells.forEach((c, idx) => DataStore.names[idx] = c.trim().replace(/^["']|["']$/g, ''));
+          start = 1;
+        }
+        for (let i = start; i < lines.length; i++) {
+          const cells = lines[i].split(/[\t,;]/);
+          for (let c = 0; c < cells.length; c++) {
+            if (c < DataStore.cols) DataStore.grid[i - start][c] = cells[c].trim().replace(/^["']|["']$/g, '');
+          }
+        }
+        DataStore.renderFullGrid();
+        DataStore.updateStatus();
+        UIApp.updateVariablePickers();
+        UIApp.appendSession(`Archivo '${filename}' importado con éxito (${lines.length - start} filas).`);
+      },
+
+      showMasterGuide: () => {
+        UIApp.appendSession(`
+<div class="session-guide-box">
+  <b>GUÍA DEL DATASET MAESTRO (Todas las Pruebas):</b><br>
+  • <b>Estadísticas Descriptivas</b>: Variables = C1 o C1 C3<br>
+  • <b>Prueba t de 1 Muestra</b>: Variable = C1 (Media hipotética = 10.0)<br>
+  • <b>Prueba t de 2 Muestras</b>: Muestra 1 = C1, Muestra 2 = C3<br>
+  • <b>Prueba de Normalidad</b>: Variable = C1 (Anderson-Darling)<br>
+  • <b>ANOVA de 1 Factor</b>: Respuesta = C5, Factor = C4<br>
+  • <b>Regresión Lineal Múltiple</b>: Respuesta Y = C5, Predictores X = C6 C7<br>
+  • <b>Carta de Control Xbarra-R</b>: Variable = C1, Subgrupo = 5<br>
+  • <b>Carta de Control I-MR</b>: Variable = C1<br>
+  • <b>Análisis de Capacidad</b>: Variable = C1, Subgrupo = 5, LIE = 9.80, LSE = 10.20, Objetivo = 10.00<br>
+  • <b>Histograma / Gráfica de Probabilidad</b>: Variable = C1<br>
+  • <b>Diagrama de Caja (Boxplot)</b>: Variables = C1 C3<br>
+  • <b>Diagrama de Dispersión</b>: Y = C5, X = C6<br>
+  • <b>Diagrama de Pareto</b>: Defectos = C8, Frecuencias = C9
+</div>`, "Guía del Dataset Maestro");
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
+      },
+
+      loadMasterDataset: () => {
+        DataStore.init(50, 10);
+        DataStore.names[0] = 'Diametro_C1';
+        DataStore.names[1] = 'Subgrupo_C2';
+        DataStore.names[2] = 'Muestra2_C3';
+        DataStore.names[3] = 'Factor_C4';
+        DataStore.names[4] = 'Resistencia_C5';
+        DataStore.names[5] = 'Temp_C6';
+        DataStore.names[6] = 'Presion_C7';
+        DataStore.names[7] = 'Defecto_C8';
+        DataStore.names[8] = 'Frecuencia_C9';
+
+        const c1Vals = [10.02, 9.98, 10.01, 10.04, 9.99, 10.00, 10.03, 9.97, 10.02, 10.01, 9.99, 10.01, 10.00, 9.98, 10.02, 10.03, 10.05, 9.99, 10.01, 10.02, 9.98, 10.00, 10.02, 9.97, 10.01, 10.01, 10.02, 10.04, 9.99, 10.00, 10.02, 9.98, 10.03, 10.01, 10.00, 10.04, 10.02, 9.99, 10.01, 10.03, 9.98, 10.00, 10.02, 10.01, 9.99, 10.02, 10.01, 10.03, 9.98, 10.00];
+        let c2Subs = []; for (let i = 0; i < 50; i++) c2Subs.push(Math.floor(i / 5) + 1);
+        const c3Vals = [10.12, 10.08, 10.15, 10.09, 10.11, 10.14, 10.07, 10.13, 10.10, 10.12, 10.09, 10.15, 10.11, 10.08, 10.13, 10.16, 10.10, 10.12, 10.14, 10.09, 10.11, 10.13, 10.08, 10.12, 10.10, 10.14, 10.11, 10.09, 10.13, 10.15, 10.10, 10.12, 10.14, 10.09, 10.11, 10.13, 10.08, 10.12, 10.15, 10.11, 10.09, 10.14, 10.12, 10.10, 10.13, 10.11, 10.08, 10.15, 10.12, 10.10];
+        const methods = ['Metodo_A', 'Metodo_B', 'Metodo_C', 'Metodo_D', 'Metodo_E'];
+        let c4Factors = [], c5Resp = [], c6Temp = [], c7Pres = [];
+        for (let i = 0; i < 50; i++) {
+          const mIdx = Math.floor(i / 10);
+          c4Factors.push(methods[mIdx]);
+          c5Resp.push((25.0 + mIdx * 4.5 + Math.sin(i) * 2.2).toFixed(2));
+          c6Temp.push((180 + i * 1.5 + Math.cos(i) * 3).toFixed(1));
+          c7Pres.push((4.5 + (i % 5) * 0.8 + Math.sin(i*2) * 0.4).toFixed(2));
+        }
+
+        DataStore.setColumnData('C1', c1Vals);
+        DataStore.setColumnData('C2', c2Subs);
+        DataStore.setColumnData('C3', c3Vals);
+        DataStore.setColumnData('C4', c4Factors);
+        DataStore.setColumnData('C5', c5Resp);
+        DataStore.setColumnData('C6', c6Temp);
+        DataStore.setColumnData('C7', c7Pres);
+        DataStore.setColumnData('C8', ['Rayadura', 'Desalineacion', 'Pintura', 'Fisura', 'Tornillo_Suelto', 'Empaque_Roto']);
+        DataStore.setColumnData('C9', [142, 85, 48, 22, 14, 8]);
+
+        UIApp.showMasterGuide();
+      },
+
+      loadSample: (type) => {
+        if (type === 'master_dataset') return UIApp.loadMasterDataset();
+        if (type === 'spc_quality') {
+          DataStore.init(60, 8);
+          DataStore.names[0] = 'Diametro'; DataStore.names[1] = 'Subgrupo';
+          const vals = [10.02, 9.98, 10.01, 10.04, 9.99, 10.00, 10.03, 9.97, 10.02, 10.01, 9.99, 10.01, 10.00, 9.98, 10.02, 10.03, 10.05, 9.99, 10.01, 10.02, 9.98, 10.00, 10.02, 9.97, 10.01, 10.01, 10.02, 10.04, 9.99, 10.00, 10.02, 9.98, 10.03, 10.01, 10.00, 10.04, 10.02, 9.99, 10.01, 10.03, 9.98, 10.00, 10.02, 10.01, 9.99, 10.02, 10.01, 10.03, 9.98, 10.00];
+          let subs = []; for (let i = 0; i < vals.length; i++) subs.push(Math.floor(i / 5) + 1);
+          DataStore.setColumnData('C1', vals); DataStore.setColumnData('C2', subs);
+          UIApp.appendSession("--- Conjunto de datos cargado: Control de Calidad (Diámetros SPC) ---");
+        } else if (type === 'anova_concrete') {
+          DataStore.init(40, 8); DataStore.names[0] = 'Resistencia'; DataStore.names[1] = 'Formula';
+          const fA = [28.2, 29.5, 27.8, 30.1, 28.9, 29.2, 28.5, 29.8], fB = [32.4, 33.1, 31.8, 34.0, 32.9, 33.5, 32.1, 33.8];
+          let y = [], f = [];
+          fA.forEach(v => { y.push(v); f.push('FormulaA'); }); fB.forEach(v => { y.push(v); f.push('FormulaB'); });
+          DataStore.setColumnData('C1', y); DataStore.setColumnData('C2', f);
+          UIApp.appendSession("--- Conjunto de datos cargado: ANOVA de Materiales ---");
+        } else if (type === 'regression_sales') {
+          DataStore.init(30, 8); DataStore.names[0] = 'Ventas'; DataStore.names[1] = 'Publicidad'; DataStore.names[2] = 'Precio';
+          DataStore.setColumnData('C1', [120, 135, 140, 155, 160, 175, 180, 195, 205, 210, 225, 230, 245, 250, 265]);
+          DataStore.setColumnData('C2', [12, 14, 15, 18, 19, 22, 24, 26, 28, 30, 32, 34, 37, 39, 42]);
+          DataStore.setColumnData('C3', [25, 24, 25, 23, 24, 22, 23, 21, 22, 20, 21, 19, 20, 18, 19]);
+          UIApp.appendSession("--- Conjunto de datos cargado: Regresión de Ventas ---");
+        } else if (type === 'capability_bottles') {
+          DataStore.init(80, 8); DataStore.names[0] = 'Contenido_g';
+          let fillVals = []; for (let i = 0; i < 60; i++) fillVals.push((500.2 + 2.4 * Math.sqrt(-2.0 * Math.log(Math.max(1e-10, Math.random()))) * Math.cos(2 * Math.PI * Math.random())).toFixed(2));
+          DataStore.setColumnData('C1', fillVals);
+          UIApp.appendSession("--- Conjunto de datos cargado: Capacidad de Llenado (LSL=490, USL=510) ---");
+        } else if (type === 'pareto_defects') {
+          DataStore.init(20, 6); DataStore.names[0] = 'Defecto'; DataStore.names[1] = 'Frecuencia';
+          DataStore.setColumnData('C1', ['Rayadura', 'Desalineacion', 'Pintura', 'Fisura', 'Tornillo_Suelto', 'Empaque_Roto']);
+          DataStore.setColumnData('C2', [142, 85, 48, 22, 14, 8]);
+          UIApp.appendSession("--- Conjunto de datos cargado: Diagrama de Pareto ---");
+        }
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('worksheet');
+      },
+
+      // --- STATISTICAL PROCEDURES IMPLEMENTATION ---
+      runDescriptive: () => {
+        const vars = document.getElementById('input-desc-vars').value.trim().split(/\s+/);
+        UIApp.closeModal('modal-descriptive');
+        let html = `<div class="session-title">Estadísticas descriptivas: ${vars.join(', ')}</div><table class="session-table"><thead><tr><th>Variable</th><th>N</th><th>Media</th><th>EE Media</th><th>Desv.Est.</th><th>Varianza</th><th>CoefVar</th><th>Mín</th><th>Q1</th><th>Mediana</th><th>Q3</th><th>Máx</th><th>IQR</th><th>Asimetría</th><th>Curtosis</th></tr></thead><tbody>`;
+        vars.forEach(vRef => {
+          const nums = DataStore.getNumbers(vRef);
+          if (nums.length === 0) return;
+          const s = StatEngine.computeStats(nums);
+          html += `<tr><td><b>${vRef}</b></td><td>${s.n}</td><td>${s.mean.toFixed(4)}</td><td>${s.se.toFixed(4)}</td><td>${s.stdev.toFixed(4)}</td><td>${s.variance.toFixed(4)}</td><td>${s.mean !== 0 ? ((s.stdev/s.mean)*100).toFixed(2) : 0}%</td><td>${s.min.toFixed(4)}</td><td>${s.q1.toFixed(4)}</td><td>${s.median.toFixed(4)}</td><td>${s.q3.toFixed(4)}</td><td>${s.max.toFixed(4)}</td><td>${s.iqr.toFixed(4)}</td><td>${s.skewness.toFixed(3)}</td><td>${s.kurtosis.toFixed(3)}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        UIApp.appendSession(html);
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
+      },
+
+      run1SampleT: () => {
+        const vRef = document.getElementById('input-1t-var').value.trim();
+        const mu0 = parseFloat(document.getElementById('input-1t-mu0').value) || 0;
+        const conf = parseFloat(document.getElementById('input-1t-conf').value) || 95.0;
+        UIApp.closeModal('modal-1sample-t');
+        const data = DataStore.getNumbers(vRef);
+        if (data.length < 2) return alert("Se requieren al menos 2 datos.");
+
+        const s = StatEngine.computeStats(data);
+        const df = s.n - 1;
+        const t = (s.mean - mu0) / s.se;
+        const p = MathEngine.studentTPValue(t, df);
+        const alpha = 1.0 - conf / 100.0;
+        const tc = MathEngine.studentTInvCDF(1.0 - alpha / 2, df);
+
+        UIApp.appendSession(`<div class="session-title">Prueba t de una muestra: ${vRef}</div><div>H₀: μ = ${mu0} &nbsp;|&nbsp; H₁: μ ≠ ${mu0}</div><br><table class="session-table"><thead><tr><th>Muestra</th><th>N</th><th>Media</th><th>Desv.Est.</th><th>EE Media</th><th>IC ${conf}%</th></tr></thead><tbody><tr><td>${vRef}</td><td>${s.n}</td><td>${s.mean.toFixed(4)}</td><td>${s.stdev.toFixed(4)}</td><td>${s.se.toFixed(4)}</td><td>(${(s.mean - tc*s.se).toFixed(4)}, ${(s.mean + tc*s.se).toFixed(4)})</td></tr></tbody></table><br><div><b>Valor t:</b> ${t.toFixed(3)} &nbsp;|&nbsp; <b>GL:</b> ${df} &nbsp;|&nbsp; <b class="session-p-val ${p < alpha ? 'sig' : ''}">Valor p: ${p.toFixed(4)}</b></div>`);
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
+      },
+
+      run2SampleT: () => {
+        const s1 = document.getElementById('input-2t-s1').value.trim();
+        const s2 = document.getElementById('input-2t-s2').value.trim();
+        UIApp.closeModal('modal-2sample-t');
+        const d1 = DataStore.getNumbers(s1), d2 = DataStore.getNumbers(s2);
+        if (d1.length < 2 || d2.length < 2) return alert("Se requieren al menos 2 datos por muestra.");
+
+        const st1 = StatEngine.computeStats(d1), st2 = StatEngine.computeStats(d2);
+        const diff = st1.mean - st2.mean;
+        const se = Math.sqrt(st1.variance / st1.n + st2.variance / st2.n);
+        const df = Math.floor(Math.pow(st1.variance/st1.n + st2.variance/st2.n, 2) / (Math.pow(st1.variance/st1.n, 2)/(st1.n-1) + Math.pow(st2.variance/st2.n, 2)/(st2.n-1)));
+        const t = diff / se, p = MathEngine.studentTPValue(t, df), tc = MathEngine.studentTInvCDF(0.975, df);
+
+        UIApp.appendSession(`<div class="session-title">Prueba t de dos muestras: ${s1} vs ${s2}</div><div>Diferencia = ${diff.toFixed(4)} &nbsp;|&nbsp; IC 95%: (${(diff - tc*se).toFixed(4)}, ${(diff + tc*se).toFixed(4)})</div><div><b>Valor t:</b> ${t.toFixed(3)} &nbsp;|&nbsp; <b>GL:</b> ${df} &nbsp;|&nbsp; <b class="session-p-val ${p < 0.05 ? 'sig' : ''}">Valor p: ${p.toFixed(4)}</b></div>`);
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
+      },
+
+      runOneWayANOVA: () => {
+        const resp = document.getElementById('input-anova-resp').value.trim();
+        const fact = document.getElementById('input-anova-factor').value.trim();
+        UIApp.closeModal('modal-oneway-anova');
+        let groups = {};
+
+        if (fact) {
+          const y = DataStore.getNumbers(resp), f = DataStore.getValues(fact);
+          for (let i = 0; i < y.length; i++) {
+            if (!groups[f[i]]) groups[f[i]] = [];
+            groups[f[i]].push(y[i]);
+          }
+        } else {
+          resp.split(/\s+/).forEach(c => {
+            const d = DataStore.getNumbers(c);
+            if (d.length > 0) groups[c] = d;
+          });
+        }
+
+        const keys = Object.keys(groups), k = keys.length;
+        if (k < 2) return alert("Se requieren al menos 2 grupos.");
+
+        let all = [], gStats = [], totN = 0;
+        keys.forEach(g => {
+          const gd = groups[g];
+          totN += gd.length;
+          all = all.concat(gd);
+          const st = StatEngine.computeStats(gd);
+          gStats.push({ name: g, n: gd.length, m: st.mean, d: gd });
+        });
+
+        const grandM = StatEngine.computeStats(all).mean;
+        let ssF = 0, ssE = 0;
+        gStats.forEach(gs => {
+          ssF += gs.n * Math.pow(gs.m - grandM, 2);
+          gs.d.forEach(x => ssE += Math.pow(x - gs.m, 2));
+        });
+
+        const dfF = k - 1, dfE = totN - k, msF = ssF / dfF, msE = ssE / dfE;
+        const f = msF / msE, p = MathEngine.fPValue(f, dfF, dfE);
+
+        UIApp.appendSession(`<div class="session-title">ANOVA de un solo factor: ${resp}</div><table class="session-table"><thead><tr><th>Fuente</th><th>GL</th><th>SC</th><th>MC</th><th>Valor F</th><th>Valor p</th></tr></thead><tbody><tr><td><b>Factor</b></td><td>${dfF}</td><td>${ssF.toFixed(4)}</td><td>${msF.toFixed(4)}</td><td>${f.toFixed(2)}</td><td class="session-p-val ${p < 0.05 ? 'sig' : ''}">${p.toFixed(4)}</td></tr><tr><td><b>Error</b></td><td>${dfE}</td><td>${ssE.toFixed(4)}</td><td>${msE.toFixed(4)}</td><td></td><td></td></tr><tr><td><b>Total</b></td><td>${totN - 1}</td><td>${(ssF+ssE).toFixed(4)}</td><td></td><td></td><td></td></tr></tbody></table><div><b>R-cuad:</b> ${((ssF/(ssF+ssE))*100).toFixed(2)}%</div>`);
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
+      },
+
+      runRegression: () => {
+        const yRef = document.getElementById('input-reg-y').value.trim();
+        const xRefs = document.getElementById('input-reg-x').value.trim().split(/\s+/);
+        UIApp.closeModal('modal-regression');
+        const yData = DataStore.getNumbers(yRef), p = xRefs.length, n = yData.length;
+        if (n < p + 2) return alert("Número de datos insuficiente para estimar el modelo.");
+
+        let X = [], xCols = xRefs.map(xr => DataStore.getNumbers(xr));
+        for (let i = 0; i < n; i++) {
+          let row = [1.0];
+          for (let j = 0; j < p; j++) row.push(xCols[j][i]);
+          X.push(row);
+        }
+
+        // QR Decomposition Solution
+        const qrRes = MathEngine.qrSolve(X, yData);
+        const beta = qrRes.beta;
+        const yMean = StatEngine.computeStats(yData).mean;
+        let ssTot = 0, ssErr = 0;
+
+        for (let i = 0; i < n; i++) {
+          let yh = 0;
+          for (let j = 0; j < beta.length; j++) yh += beta[j] * X[i][j];
+          ssTot += Math.pow(yData[i] - yMean, 2);
+          ssErr += Math.pow(yData[i] - yh, 2);
+        }
+
+        const dfReg = p, dfErr = n - p - 1;
+        const sReg = Math.sqrt(ssErr / dfErr);
+        const f = ((ssTot - ssErr) / dfReg) / (ssErr / dfErr);
+        const pV = MathEngine.fPValue(f, dfReg, dfErr);
+
+        let eqStr = `<b>${yRef}</b> = ${beta[0].toFixed(4)}`;
+        for (let j = 0; j < p; j++) eqStr += ` ${beta[j+1] >= 0 ? '+' : '-'} ${Math.abs(beta[j+1]).toFixed(4)} <b>${xRefs[j]}</b>`;
+
+        let html = `<div class="session-title">Regresión Lineal (QR Householder): ${yRef} vs ${xRefs.join(', ')}</div><div>Ecuación: ${eqStr}</div><br><table class="session-table"><thead><tr><th>Término</th><th>Coef</th><th>EE Coef</th><th>Valor t</th><th>Valor p</th></tr></thead><tbody>`;
+        const names = ['Constante', ...xRefs];
+        for (let j = 0; j < beta.length; j++) {
+          const se = sReg * Math.sqrt(qrRes.varDiag[j]);
+          const t = beta[j] / se;
+          const pVal = MathEngine.studentTPValue(t, dfErr);
+          html += `<tr><td>${names[j]}</td><td>${beta[j].toFixed(4)}</td><td>${se.toFixed(4)}</td><td>${t.toFixed(3)}</td><td class="session-p-val ${pVal < 0.05 ? 'sig' : ''}">${pVal.toFixed(4)}</td></tr>`;
+        }
+        html += `</tbody></table><br><div><b>R-cuad:</b> ${(((ssTot-ssErr)/ssTot)*100).toFixed(2)}% &nbsp;|&nbsp; <b>S:</b> ${sReg.toFixed(4)} &nbsp;|&nbsp; <b>Valor F:</b> ${f.toFixed(2)} (p = ${pV.toFixed(4)})</div>`;
+
+        UIApp.appendSession(html);
+        if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
+      },
+
+      runXbarR: () => {
+        const vRef = document.getElementById('input-xbar-var').value.trim();
+        const nSub = parseInt(document.getElementById('input-xbar-subgroup').value) || 5;
+        UIApp.closeModal('modal-xbar-r');
+        const raw = DataStore.getNumbers(vRef);
+        if (raw.length < nSub * 2) return alert("Datos insuficientes.");
+
+        const numSub = Math.floor(raw.length / nSub);
+        let xB = [], rG = [];
+        for (let i = 0; i < numSub; i++) {
+          const sub = raw.slice(i * nSub, (i + 1) * nSub);
+          const st = StatEngine.computeStats(sub);
+          xB.push(st.mean);
+          rG.push(st.max - st.min);
+        }
+
+        const c = MathEngine.getSPCConstants(nSub);
+        const gX = StatEngine.computeStats(xB).mean;
+        const rB = StatEngine.computeStats(rG).mean;
+        const xUCL = gX + c.A2 * rB, xLCL = gX - c.A2 * rB;
+        const rUCL = c.D4 * rB, rLCL = c.D3 * rB;
+
+        UIApp.appendSession(`<div class="session-title">Gráfica Xbarra-R de ${vRef} (n = ${nSub})</div><div><b>Xbarra:</b> LCS = ${xUCL.toFixed(4)}, LC = ${gX.toFixed(4)}, LCI = ${xLCL.toFixed(4)}</div><div><b>R:</b> LCS = ${rUCL.toFixed(4)}, LC = ${rB.toFixed(4)}, LCI = ${rLCL.toFixed(4)}</div>`);
+        UIApp.showGraph(`Gráfica Xbarra-R de ${vRef}`);
+        ChartEngine.drawDualControlChart(xB, gX, xUCL, xLCL, rG, rB, rUCL, rLCL, 'Xbarra (Medias)', 'Rango (R)');
+      },
+
+      runIMR: () => {
+        const vRef = document.getElementById('input-imr-var').value.trim();
+        UIApp.closeModal('modal-i-mr');
+        const d = DataStore.getNumbers(vRef);
+        if (d.length < 5) return alert("Se requieren al menos 5 datos.");
+
+        let mr = [];
+        for (let i = 1; i < d.length; i++) mr.push(Math.abs(d[i] - d[i-1]));
+        const m = StatEngine.computeStats(d).mean;
+        const mrB = StatEngine.computeStats(mr).mean;
+        const sig = mrB / 1.128;
+        const iU = m + 3 * sig, iL = m - 3 * sig, mrU = 3.267 * mrB;
+
+        UIApp.appendSession(`<div class="session-title">Gráfica I-MR de ${vRef}</div><div><b>Individual:</b> LCS = ${iU.toFixed(4)}, Media = ${m.toFixed(4)}, LCI = ${iL.toFixed(4)}</div>`);
+        UIApp.showGraph(`Gráfica I-MR de ${vRef}`);
+        ChartEngine.drawDualControlChart(d, m, iU, iL, [0, ...mr], mrB, mrU, 0, 'Individual (I)', 'Rango Móvil (MR)');
+      },
+
+      runCapability: () => {
+        const vRef = document.getElementById('input-cap-var').value.trim();
+        const nSub = parseInt(document.getElementById('input-cap-subgroup').value) || 5;
+        const lslVal = document.getElementById('input-cap-lsl').value.trim();
+        const uslVal = document.getElementById('input-cap-usl').value.trim();
+        const targetVal = document.getElementById('input-cap-target').value.trim();
+        UIApp.closeModal('modal-capability-analysis');
+
+        const d = DataStore.getNumbers(vRef);
+        if (d.length < 10) return alert("Se requieren al menos 10 datos.");
+        const LSL = lslVal !== '' ? parseFloat(lslVal) : null, USL = uslVal !== '' ? parseFloat(uslVal) : null;
+        const Target = targetVal !== '' ? parseFloat(targetVal) : null;
+        const stats = StatEngine.computeStats(d);
+
+        let sW = stats.stdev;
+        if (nSub > 1 && d.length >= nSub * 2) {
+          let ranges = [];
+          for (let i = 0; i < Math.floor(d.length / nSub); i++) {
+            const sub = d.slice(i * nSub, (i + 1) * nSub);
+            ranges.push(Math.max(...sub) - Math.min(...sub));
+          }
+          sW = StatEngine.computeStats(ranges).mean / MathEngine.getSPCConstants(nSub).d2;
+        }
+
+        const Cp = (LSL !== null && USL !== null) ? (USL - LSL) / (6 * sW) : null;
+        const Cpl = LSL !== null ? (stats.mean - LSL) / (3 * sW) : null;
+        const Cpu = USL !== null ? (USL - stats.mean) / (3 * sW) : null;
+        const Cpk = (LSL !== null && USL !== null) ? Math.min(Cpl, Cpu) : (LSL !== null ? Cpl : Cpu);
+
+        const Pp = (LSL !== null && USL !== null) ? (USL - LSL) / (6 * stats.stdev) : null;
+        const Ppl = LSL !== null ? (stats.mean - LSL) / (3 * stats.stdev) : null;
+        const Ppu = USL !== null ? (USL - stats.mean) / (3 * stats.stdev) : null;
+        const Ppk = (LSL !== null && USL !== null) ? Math.min(Ppl, Ppu) : (LSL !== null ? Ppl : Ppu);
+
+        UIApp.appendSession(`<div class="session-title">Capacidad del Proceso: ${vRef}</div><div><b>Media:</b> ${stats.mean.toFixed(4)} &nbsp;|&nbsp; <b>Desv. Dentro:</b> ${sW.toFixed(4)} &nbsp;|&nbsp; <b>Desv. General:</b> ${stats.stdev.toFixed(4)}</div><br><table class="session-table"><thead><tr><th>Índice</th><th>Potencial (Dentro de)</th><th>Rendimiento (General)</th></tr></thead><tbody><tr><td><b>Cp / Pp</b></td><td>${Cp !== null ? Cp.toFixed(2) : '*'}</td><td>${Pp !== null ? Pp.toFixed(2) : '*'}</td></tr><tr><td><b>Cpk / Ppk</b></td><td><b>${Cpk !== null ? Cpk.toFixed(2) : '*'}</b></td><td><b>${Ppk !== null ? Ppk.toFixed(2) : '*'}</b></td></tr></tbody></table>`);
+        UIApp.showGraph(`Capacidad de ${vRef}`);
+        ChartEngine.drawCapabilityPlot(d, stats.mean, sW, stats.stdev, LSL, USL, Target, Cp, Cpk, Pp, Ppk);
+      },
+
+      runNormality: () => {
+        const vRef = document.getElementById('input-norm-var').value.trim();
+        UIApp.closeModal('modal-normality-test');
+        const d = DataStore.getNumbers(vRef);
+        if (d.length < 5) return alert("Se requieren al menos 5 datos.");
+        const ad = StatEngine.andersonDarling(d);
+
+        UIApp.appendSession(`<div class="session-title">Prueba de Normalidad (Anderson-Darling): ${vRef}</div><div><b>A²:</b> ${ad.A2.toFixed(3)} &nbsp;|&nbsp; <b class="session-p-val ${ad.pValue < 0.05 ? 'sig' : ''}">Valor p: ${ad.pValue.toFixed(4)}</b></div><div>${ad.pValue >= 0.05 ? '<span style="color:#16a34a;font-weight:bold;">Ajuste normal adecuado (p ≥ 0.05).</span>' : '<span style="color:#dc2626;font-weight:bold;">No se ajusta a distribución normal (p < 0.05).</span>'}</div>`);
+        UIApp.showGraph(`Probabilidad Normal de ${vRef}`);
+        ChartEngine.drawProbabilityPlot(d, vRef);
+      },
+
+      runHistogram: () => {
+        const vRef = document.getElementById('input-hist-var').value.trim();
+        const withFit = document.getElementById('input-hist-fit').checked;
+        UIApp.closeModal('modal-graph-histogram');
+        const d = DataStore.getNumbers(vRef);
+        if (d.length === 0) return alert("Sin datos numéricos.");
+        UIApp.showGraph(`Histograma de ${vRef}`);
+        ChartEngine.drawHistogram(d, vRef, withFit);
+      },
+
+      runBoxplot: () => {
+        const vRefs = document.getElementById('input-box-vars').value.trim().split(/\s+/);
+        UIApp.closeModal('modal-graph-boxplot');
+        let series = [];
+        vRefs.forEach(vr => {
+          const d = DataStore.getNumbers(vr);
+          if (d.length > 0) series.push({ name: vr, data: d });
+        });
+        if (series.length === 0) return alert("Sin datos.");
+        UIApp.showGraph(`Boxplot`);
+        ChartEngine.drawBoxPlot(series);
+      },
+
+      runScatter: () => {
+        const yRef = document.getElementById('input-scatter-y').value.trim();
+        const xRef = document.getElementById('input-scatter-x').value.trim();
+        UIApp.closeModal('modal-graph-scatter');
+        const y = DataStore.getNumbers(yRef), x = DataStore.getNumbers(xRef);
+        if (y.length === 0 || x.length === 0 || y.length !== x.length) return alert("Dimensiones incompatibles.");
+        UIApp.showGraph(`Dispersión: ${yRef} vs ${xRef}`);
+        ChartEngine.drawScatterPlot(x, y, xRef, yRef);
+      },
+
+      runPareto: () => {
+        const cRef = document.getElementById('input-pareto-cat').value.trim();
+        const fRef = document.getElementById('input-pareto-freq').value.trim();
+        UIApp.closeModal('modal-graph-pareto');
+        const cats = DataStore.getValues(cRef);
+        let counts = {};
+        if (fRef) {
+          const freqs = DataStore.getNumbers(fRef);
+          for (let i = 0; i < cats.length; i++) counts[cats[i]] = (counts[cats[i]] || 0) + (freqs[i] || 1);
+        } else {
+          cats.forEach(c => counts[c] = (counts[c] || 0) + 1);
+        }
+        UIApp.showGraph(`Pareto de ${cRef}`);
+        ChartEngine.drawParetoChart(counts, cRef);
+      },
+
+      runRandomData: () => {
+        const n = parseInt(document.getElementById('input-rand-rows').value) || 50;
+        const colRef = document.getElementById('input-rand-col').value.trim();
+        const d = document.getElementById('input-rand-dist').value;
+        const p1 = parseFloat(document.getElementById('input-rand-p1').value) || 0;
+        const p2 = parseFloat(document.getElementById('input-rand-p2').value) || 0;
+        UIApp.closeModal('modal-random-data');
+
+        let vals = [];
+        for (let i = 0; i < n; i++) {
+          if (d === 'normal') {
+            const u1 = Math.max(1e-10, Math.random()), u2 = Math.random();
+            vals.push((p1 + p2 * Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)).toFixed(4));
+          } else if (d === 'uniform') {
+            vals.push((p1 + (p2 - p1) * Math.random()).toFixed(4));
+          } else if (d === 'exponential') {
+            vals.push((-p1 * Math.log(1.0 - Math.random())).toFixed(4));
+          }
+        }
+        DataStore.setColumnData(colRef, vals, `Datos_${d}`);
+        UIApp.appendSession(`Generados ${n} datos aleatorios (${d}) en ${colRef}.`);
+      },
+
+      runCalculator: () => {
+        const target = document.getElementById('input-calc-target').value.trim();
+        const expr = document.getElementById('input-calc-expr').value.trim();
+        UIApp.closeModal('modal-calculator');
+
+        const matches = expr.match(/C\d+/gi) || [];
+        const cols = [...new Set(matches.map(m => m.toUpperCase()))];
+        let maxR = 0, dict = {};
+        cols.forEach(c => {
+          const n = DataStore.getNumbers(c);
+          dict[c] = n;
+          maxR = Math.max(maxR, n.length);
+        });
+
+        let res = [];
+        for (let r = 0; r < maxR; r++) {
+          let e = expr.replace(/\bsqrt\b/gi, 'Math.sqrt').replace(/\bln\b/gi, 'Math.log').replace(/\^/g, '**');
+          cols.forEach(c => {
+            e = e.replace(new RegExp(`\\b${c}\\b`, 'g'), `(${dict[c] && dict[c][r] !== undefined ? dict[c][r] : 0})`);
+          });
+          try {
+            const v = Function(`"use strict"; return (${e})`)();
+            res.push(typeof v === 'number' && !isNaN(v) ? v.toFixed(4) : '');
+          } catch(err) { res.push(''); }
+        }
+        DataStore.setColumnData(target, res, 'Calc');
+        UIApp.appendSession(`Cálculo finalizado: '${expr}' -> ${target}.`);
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', UIApp.init);
+  </script>
+</body>
+</html>
