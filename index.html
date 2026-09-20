@@ -904,7 +904,7 @@
       <span class="brand-badge">Client-Side | 0 Tokens</span>
     </div>
     <div style="font-size: 11.5px; color: #94a3b8;">
-      v3.3 Ejemplos Gutiérrez Pulido
+      v3.4 Ejemplos Gutiérrez Pulido
     </div>
   </header>
 
@@ -1288,7 +1288,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
             </div>
             <div class="form-group">
               <label>Tamaño del subgrupo (n):</label>
-              <input type="number" id="input-xbar-subgroup" class="form-control" value="5" min="2" max="25">
+              <input type="number" id="input-xbar-subgroup" class="form-control" value="5" min="2" max="10">
             </div>
           </div>
         </div>
@@ -1346,7 +1346,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
             </div>
             <div class="form-group">
               <label>Tamaño de subgrupo (o 1 si individuales):</label>
-              <input type="number" id="input-cap-subgroup" class="form-control" value="5" min="1" max="50">
+              <input type="number" id="input-cap-subgroup" class="form-control" value="5" min="1" max="10">
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -1620,16 +1620,24 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
         const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
         const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
-        const q = p - 0.5;
-        let r, x;
-        if (Math.abs(q) <= 0.425) {
-          r = 0.180625 - q * q;
-          x = q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0);
+        // Aproximación racional de Acklam. La versión anterior mezclaba
+        // coeficientes de Acklam con los intervalos de AS241, invirtiendo las
+        // colas y subestimando los cuantiles centrales del probability plot.
+        const pLow = 0.02425, pHigh = 1.0 - pLow;
+        let q, r, x;
+        if (p < pLow) {
+          q = Math.sqrt(-2.0 * Math.log(p));
+          x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+              ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0);
+        } else if (p <= pHigh) {
+          q = p - 0.5;
+          r = q * q;
+          x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+              (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0);
         } else {
-          r = q < 0 ? p : 1.0 - p;
-          r = Math.sqrt(-Math.log(r));
-          x = (((((c[0] * r + c[1]) * r + c[2]) * r + c[3]) * r + c[4]) * r + c[5]) / ((((d[0] * r + d[1]) * r + d[2]) * r + d[3]) * r + 1.0);
-          if (q < 0) x = -x;
+          q = Math.sqrt(-2.0 * Math.log(1.0 - p));
+          x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+              ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0);
         }
         return mean + stdev * x;
       },
@@ -2573,7 +2581,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
             UIApp.showMasterGuide();
             break;
           case 'show-about':
-            alert("Software Estadístico Web v3.3\nMotor Numérico de Alto Rendimiento (QR Householder & Welford).\n100% Client-Side / 0 Tokens.");
+            alert("Software Estadístico Web v3.4\nMotor Numérico de Alto Rendimiento (QR Householder & Welford).\n100% Client-Side / 0 Tokens.");
             break;
           case 'select-var':
             const targetId = el.getAttribute('data-target');
@@ -3103,6 +3111,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
       runXbarR: () => {
         const vRef = document.getElementById('input-xbar-var').value.trim();
         const nSub = parseInt(document.getElementById('input-xbar-subgroup').value) || 5;
+        if (nSub < 2 || nSub > 10) return alert("El tamaño de subgrupo debe estar entre 2 y 10.");
         UIApp.closeModal('modal-xbar-r');
         const raw = DataStore.getNumbers(vRef);
         if (raw.length < nSub * 2) return alert("Datos insuficientes.");
@@ -3151,13 +3160,17 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const lslVal = document.getElementById('input-cap-lsl').value.trim();
         const uslVal = document.getElementById('input-cap-usl').value.trim();
         const targetVal = document.getElementById('input-cap-target').value.trim();
-        UIApp.closeModal('modal-capability-analysis');
-
         const d = DataStore.getNumbers(vRef);
         if (d.length < 10) return alert("Se requieren al menos 10 datos.");
         const LSL = lslVal !== '' ? parseFloat(lslVal) : null, USL = uslVal !== '' ? parseFloat(uslVal) : null;
         const Target = targetVal !== '' ? parseFloat(targetVal) : null;
+        if (nSub < 1 || nSub > 10) return alert("El tamaño de subgrupo debe estar entre 1 y 10.");
+        if (LSL === null && USL === null) return alert("Indique por lo menos un límite de especificación.");
+        if ((LSL !== null && !Number.isFinite(LSL)) || (USL !== null && !Number.isFinite(USL)) ||
+            (Target !== null && !Number.isFinite(Target))) return alert("Los límites y el objetivo deben ser numéricos.");
+        if (LSL !== null && USL !== null && LSL >= USL) return alert("El límite inferior debe ser menor que el límite superior.");
         const stats = StatEngine.computeStats(d);
+        if (!(stats.stdev > 0)) return alert("La capacidad no puede calcularse porque la variación es cero.");
 
         let sW = stats.stdev;
         if (nSub > 1 && d.length >= nSub * 2) {
@@ -3168,6 +3181,8 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           }
           sW = StatEngine.computeStats(ranges).mean / MathEngine.getSPCConstants(nSub).d2;
         }
+        if (!(sW > 0) || !Number.isFinite(sW)) return alert("No fue posible estimar la desviación dentro de los subgrupos.");
+        UIApp.closeModal('modal-capability-analysis');
 
         const Cp = (LSL !== null && USL !== null) ? (USL - LSL) / (6 * sW) : null;
         const Cpl = LSL !== null ? (stats.mean - LSL) / (3 * sW) : null;
@@ -3285,7 +3300,16 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
       runCalculator: () => {
         const target = document.getElementById('input-calc-target').value.trim();
         const expr = document.getElementById('input-calc-expr').value.trim();
-        UIApp.closeModal('modal-calculator');
+        if (DataStore.parseColIndex(target) < 0) return alert("La columna destino no es válida.");
+        // Sólo se permiten números, columnas, operadores aritméticos y las
+        // funciones explícitamente admitidas. Esto evita ejecutar JavaScript
+        // arbitrario desde una expresión de la calculadora.
+        const normalizedExpr = expr.replace(/\bsqrt\b/gi, 'SQRT').replace(/\bln\b/gi, 'LN');
+        const withoutTokens = normalizedExpr
+          .replace(/C\d+/gi, '')
+          .replace(/SQRT|LN/g, '')
+          .replace(/[0-9eE+\-*/%^().,\s]/g, '');
+        if (withoutTokens !== '') return alert("La expresión contiene caracteres o funciones no permitidas.");
 
         const matches = expr.match(/C\d+/gi) || [];
         const cols = [...new Set(matches.map(m => m.toUpperCase()))];
@@ -3301,6 +3325,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         });
 
         if (cols.length === 0 || Object.keys(dict).length !== cols.length) return alert("La expresión debe contener columnas válidas como C1 o C2.");
+        UIApp.closeModal('modal-calculator');
 
         let res = [];
         for (let r = 0; r < maxR; r++) {
