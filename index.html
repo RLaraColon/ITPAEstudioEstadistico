@@ -904,7 +904,7 @@
       <span class="brand-badge">Client-Side | 0 Tokens</span>
     </div>
     <div style="font-size: 11.5px; color: #94a3b8;">
-      v3.2 Ejemplos Gutiérrez Pulido
+      v3.3 Ejemplos Gutiérrez Pulido
     </div>
   </header>
 
@@ -976,7 +976,7 @@
       <span class="menu-title" data-toggle="menu-graph">Gráficas</span>
       <div class="dropdown-menu" id="menu-graph">
         <div class="dropdown-item" data-modal="modal-graph-histogram">Histograma con Curva Normal...</div>
-        <div class="dropdown-item" data-modal="modal-graph-probplot">Gráfica de Probabilidad Normal...</div>
+        <div class="dropdown-item" data-modal="modal-normality-test">Gráfica de Probabilidad Normal...</div>
         <div class="dropdown-item" data-modal="modal-graph-boxplot">Gráfica de Caja (Boxplot)...</div>
         <div class="dropdown-item" data-modal="modal-graph-scatter">Gráfica de Dispersión...</div>
         <div class="dropdown-item" data-modal="modal-graph-pareto">Diagrama de Pareto...</div>
@@ -1009,7 +1009,7 @@
     <div class="toolbar-separator"></div>
 
     <button class="btn-tool" data-modal="modal-graph-histogram">Histograma</button>
-    <button class="btn-tool" data-modal="modal-graph-probplot">Prob. Plot</button>
+    <button class="btn-tool" data-modal="modal-normality-test">Prob. Plot</button>
     <button class="btn-tool" data-modal="modal-graph-boxplot">Boxplot</button>
     <button class="btn-tool" data-modal="modal-graph-scatter">Dispersión</button>
     <button class="btn-tool" data-modal="modal-graph-pareto">Pareto</button>
@@ -1159,6 +1159,8 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
               <label>Hipótesis alterna (H₁):</label>
               <select id="input-1t-alt" class="form-control">
                 <option value="not_equal">Media ≠ Media hipotética (Bilateral)</option>
+                <option value="greater">Media &gt; Media hipotética</option>
+                <option value="less">Media &lt; Media hipotética</option>
               </select>
             </div>
           </div>
@@ -1689,7 +1691,16 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
 
       // Householder QR Decomposition Solver
       qrSolve: (X, y) => {
+        if (!Array.isArray(X) || X.length === 0 || !Array.isArray(X[0])) {
+          throw new Error("La matriz de diseño está vacía.");
+        }
         const n = X.length, p = X[0].length;
+        if (n <= p || y.length !== n || X.some(row => row.length !== p)) {
+          throw new Error("Dimensiones incompatibles para la regresión.");
+        }
+        if (X.some(row => row.some(value => !Number.isFinite(value))) || y.some(value => !Number.isFinite(value))) {
+          throw new Error("La regresión contiene datos no numéricos o no finitos.");
+        }
         let A = X.map(row => [...row]);
         let Q = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j ? 1.0 : 0.0));
 
@@ -1697,7 +1708,9 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           let normX = 0;
           for (let i = k; i < n; i++) normX += A[i][k] * A[i][k];
           normX = Math.sqrt(normX);
-          if (normX < 1e-13) continue;
+          if (normX < 1e-12) {
+            throw new Error("El modelo no puede estimarse: existen predictores constantes o linealmente dependientes.");
+          }
 
           const alpha = (A[k][k] > 0 ? -1 : 1) * normX;
           const u1 = A[k][k] - alpha;
@@ -1729,6 +1742,9 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         for (let i = p - 1; i >= 0; i--) {
           let sum = Qty[i];
           for (let j = i + 1; j < p; j++) sum -= A[i][j] * beta[j];
+          if (!Number.isFinite(A[i][i]) || Math.abs(A[i][i]) < 1e-12) {
+            throw new Error("El modelo no puede estimarse por colinealidad perfecta.");
+          }
           beta[i] = sum / A[i][i];
         }
 
@@ -1745,6 +1761,10 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         let varDiag = new Array(p).fill(0);
         for (let i = 0; i < p; i++) {
           for (let k = 0; k < p; k++) varDiag[i] += R_inv[i][k] * R_inv[i][k];
+        }
+
+        if (beta.some(value => !Number.isFinite(value)) || varDiag.some(value => !Number.isFinite(value))) {
+          throw new Error("La estimación produjo resultados numéricos no válidos.");
         }
 
         return { beta, varDiag, R: A };
@@ -1889,7 +1909,16 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           const th = document.createElement('th');
           const colId = `C${c + 1}`;
           const nameVal = DataStore.names[c] || '';
-          th.innerHTML = `<span class="col-id-label">${colId}</span><input type="text" class="col-name-input" data-col="${c}" value="${nameVal}" placeholder="Nombre">`;
+          const label = document.createElement('span');
+          label.className = 'col-id-label';
+          label.innerText = colId;
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'col-name-input';
+          nameInput.dataset.col = c;
+          nameInput.value = nameVal;
+          nameInput.placeholder = 'Nombre';
+          th.append(label, nameInput);
           hRow.appendChild(th);
         }
         thead.appendChild(hRow);
@@ -1906,7 +1935,13 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           for (let c = 0; c < DataStore.cols; c++) {
             const td = document.createElement('td');
             const val = DataStore.grid[r][c] !== undefined ? DataStore.grid[r][c] : '';
-            td.innerHTML = `<input type="text" class="grid-cell-input" data-row="${r}" data-col="${c}" value="${val}">`;
+            const cellInput = document.createElement('input');
+            cellInput.type = 'text';
+            cellInput.className = 'grid-cell-input';
+            cellInput.dataset.row = r;
+            cellInput.dataset.col = c;
+            cellInput.value = val;
+            td.appendChild(cellInput);
             tr.appendChild(td);
           }
           tbody.appendChild(tr);
@@ -1963,6 +1998,39 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           if (v !== '') vals.push(v);
         }
         return vals;
+      },
+
+      getCompleteNumericRows: (colRefs) => {
+        const refs = colRefs.map(ref => ref.trim()).filter(Boolean);
+        const indices = refs.map(ref => DataStore.parseColIndex(ref));
+        if (refs.length === 0 || indices.some(idx => idx < 0 || idx >= DataStore.cols)) return [];
+
+        const rows = [];
+        for (let r = 0; r < DataStore.rows; r++) {
+          const values = indices.map(idx => {
+            const raw = DataStore.grid[r][idx];
+            if (raw === null || raw === undefined || raw.toString().trim() === '') return NaN;
+            return Number(raw);
+          });
+          if (values.every(Number.isFinite)) rows.push(values);
+        }
+        return rows;
+      },
+
+      getNumericCategoryRows: (numericRef, categoryRef) => {
+        const numericIdx = DataStore.parseColIndex(numericRef);
+        const categoryIdx = DataStore.parseColIndex(categoryRef);
+        if (numericIdx < 0 || categoryIdx < 0) return [];
+
+        const rows = [];
+        for (let r = 0; r < DataStore.rows; r++) {
+          const rawNumber = DataStore.grid[r][numericIdx];
+          const category = (DataStore.grid[r][categoryIdx] ?? '').toString().trim();
+          if (rawNumber === null || rawNumber === undefined || rawNumber.toString().trim() === '' || category === '') continue;
+          const value = Number(rawNumber);
+          if (Number.isFinite(value)) rows.push({ value, category });
+        }
+        return rows;
       },
 
       setColumnData: (colRef, dataArray, customName = null) => {
@@ -2038,11 +2106,12 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const plotW = W - margin.left - margin.right, plotH = H - margin.top - margin.bottom;
         const stats = StatEngine.computeStats(data);
         const numBins = Math.max(5, Math.min(20, Math.ceil(1 + 3.322 * Math.log10(stats.n))));
-        const binW = (stats.max - stats.min) / numBins;
+        const range = stats.max - stats.min;
+        const binW = range > 0 ? range / numBins : 1;
 
         let bins = new Array(numBins).fill(0);
         data.forEach(x => {
-          let b = Math.floor((x - stats.min) / binW);
+          let b = range > 0 ? Math.floor((x - stats.min) / binW) : Math.floor(numBins / 2);
           if (b >= numBins) b = numBins - 1;
           bins[b]++;
         });
@@ -2271,6 +2340,18 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         UIApp.loadMasterDataset();
       },
 
+      parseVariableRefs: (text) => text
+        .trim()
+        .split(/[\s,;]+/)
+        .map(ref => ref.toUpperCase())
+        .filter(Boolean),
+
+      formatPValue: (value) => {
+        if (!Number.isFinite(value)) return '*';
+        if (value < 0.0001) return '&lt; 0.0001';
+        return value.toFixed(4);
+      },
+
       bindGlobalEvents: () => {
         // Robust Event Delegation for all clicks across document
         document.addEventListener('click', (e) => {
@@ -2492,7 +2573,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
             UIApp.showMasterGuide();
             break;
           case 'show-about':
-            alert("Software Estadístico Web v3.1\\nMotor Numérico de Alto Rendimiento (QR Householder & Welford).\\n100% Client-Side / 0 Tokens.");
+            alert("Software Estadístico Web v3.3\nMotor Numérico de Alto Rendimiento (QR Householder & Welford).\n100% Client-Side / 0 Tokens.");
             break;
           case 'select-var':
             const targetId = el.getAttribute('data-target');
@@ -2625,24 +2706,61 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           for (let c = 0; c < DataStore.cols; c++) {
             let v = DataStore.grid[r][c];
             if (v !== '') has = true;
-            row.push(`"${v}"`);
+            row.push(`"${String(v).replace(/"/g, '""')}"`);
           }
           if (has) rows.push(row.join(','));
         }
-        const blob = new Blob([rows.join('\\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'datos_estadisticos.csv'; a.click();
+        const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'datos_estadisticos.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
 
       importCSV: (text, filename) => {
-        const lines = text.split(/\\r?\\n/).filter(l => l.trim().length > 0);
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
         if (lines.length === 0) return;
-        const fCells = lines[0].split(/[\\t,;]/);
+
+        const countOutsideQuotes = (line, char) => {
+          let count = 0, quoted = false;
+          for (let i = 0; i < line.length; i++) {
+            if (line[i] === '"') {
+              if (quoted && line[i + 1] === '"') i++;
+              else quoted = !quoted;
+            } else if (!quoted && line[i] === char) count++;
+          }
+          return count;
+        };
+        const delimiters = ['\t', ';', ','];
+        const delimiter = delimiters.reduce((best, current) =>
+          countOutsideQuotes(lines[0], current) > countOutsideQuotes(lines[0], best) ? current : best
+        );
+        const parseLine = (line) => {
+          const cells = [];
+          let value = '', quoted = false;
+          for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            if (char === '"') {
+              if (quoted && line[i + 1] === '"') { value += '"'; i++; }
+              else quoted = !quoted;
+            } else if (char === delimiter && !quoted) {
+              cells.push(value.trim());
+              value = '';
+            } else value += char;
+          }
+          cells.push(value.trim());
+          return cells;
+        };
+
+        const fCells = parseLine(lines[0]);
         let isHead = fCells.filter(c => isNaN(parseFloat(c.trim()))).length > fCells.length / 2;
 
         let names = [];
         let start = 0;
         if (isHead) {
-          fCells.forEach((c) => names.push(c.trim().replace(/^["']|["']$/g, '')));
+          fCells.forEach((c) => names.push(c.trim()));
           start = 1;
         } else {
           fCells.forEach((_, idx) => names.push(`Columna_${idx + 1}`));
@@ -2650,9 +2768,9 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
 
         let colsData = Array.from({length: names.length}, () => []);
         for (let i = start; i < lines.length; i++) {
-          const cells = lines[i].split(/[\\t,;]/);
+          const cells = parseLine(lines[i]);
           for (let c = 0; c < names.length; c++) {
-            colsData[c].push(cells[c] ? cells[c].trim().replace(/^["']|["']$/g, '') : '');
+            colsData[c].push(cells[c] ? cells[c].trim() : '');
           }
         }
 
@@ -2812,14 +2930,21 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
 
       // --- STATISTICAL PROCEDURES IMPLEMENTATION ---
       runDescriptive: () => {
-        const vars = document.getElementById('input-desc-vars').value.trim().split(/\\s+/);
+        const vars = UIApp.parseVariableRefs(document.getElementById('input-desc-vars').value);
+        if (vars.length === 0) return alert("Seleccione al menos una variable.");
         UIApp.closeModal('modal-descriptive');
-        let html = `<div class="session-title">Estadísticas descriptivas: ${vars.join(', ')}</div><table class="session-table"><thead><tr><th>Variable</th><th>N</th><th>Media</th><th>EE Media</th><th>Desv.Est.</th><th>Varianza</th><th>CoefVar</th><th>Mín</th><th>Q1</th><th>Mediana</th><th>Q3</th><th>Máx</th><th>IQR</th><th>Asimetría</th><th>Curtosis</th></tr></thead><tbody>`;
+        let html = `<div class="session-title">Estadísticas descriptivas: ${vars.join(', ')}</div><table class="session-table"><thead><tr><th>Variable</th><th>N</th><th>N*</th><th>Media</th><th>EE Media</th><th>Desv.Est.</th><th>Varianza</th><th>CoefVar</th><th>Mín</th><th>Q1</th><th>Mediana</th><th>Q3</th><th>Máx</th><th>IQR</th><th>Asimetría</th><th>Curtosis</th></tr></thead><tbody>`;
         vars.forEach(vRef => {
           const nums = DataStore.getNumbers(vRef);
           if (nums.length === 0) return;
           const s = StatEngine.computeStats(nums);
-          html += `<tr><td><b>${vRef}</b></td><td>${s.n}</td><td>${s.mean.toFixed(4)}</td><td>${s.se.toFixed(4)}</td><td>${s.stdev.toFixed(4)}</td><td>${s.variance.toFixed(4)}</td><td>${s.mean !== 0 ? ((s.stdev/s.mean)*100).toFixed(2) : 0}%</td><td>${s.min.toFixed(4)}</td><td>${s.q1.toFixed(4)}</td><td>${s.median.toFixed(4)}</td><td>${s.q3.toFixed(4)}</td><td>${s.max.toFixed(4)}</td><td>${s.iqr.toFixed(4)}</td><td>${s.skewness.toFixed(3)}</td><td>${s.kurtosis.toFixed(3)}</td></tr>`;
+          const idx = DataStore.parseColIndex(vRef);
+          let missing = 0;
+          for (let r = 0; r < DataStore.rows; r++) {
+            const raw = idx >= 0 ? (DataStore.grid[r][idx] ?? '').toString().trim() : '';
+            if (raw !== '' && !Number.isFinite(Number(raw))) missing++;
+          }
+          html += `<tr><td><b>${vRef}</b></td><td>${s.n}</td><td>${missing}</td><td>${s.mean.toFixed(4)}</td><td>${s.se.toFixed(4)}</td><td>${s.stdev.toFixed(4)}</td><td>${s.variance.toFixed(4)}</td><td>${s.mean !== 0 ? ((s.stdev/s.mean)*100).toFixed(2) : 0}%</td><td>${s.min.toFixed(4)}</td><td>${s.q1.toFixed(4)}</td><td>${s.median.toFixed(4)}</td><td>${s.q3.toFixed(4)}</td><td>${s.max.toFixed(4)}</td><td>${s.iqr.toFixed(4)}</td><td>${s.skewness.toFixed(3)}</td><td>${s.kurtosis.toFixed(3)}</td></tr>`;
         });
         html += `</tbody></table>`;
         UIApp.appendSession(html);
@@ -2830,6 +2955,8 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const vRef = document.getElementById('input-1t-var').value.trim();
         const mu0 = parseFloat(document.getElementById('input-1t-mu0').value) || 0;
         const conf = parseFloat(document.getElementById('input-1t-conf').value) || 95.0;
+        const alternative = document.getElementById('input-1t-alt').value;
+        if (conf <= 0 || conf >= 100) return alert("El nivel de confianza debe estar entre 0 y 100.");
         UIApp.closeModal('modal-1sample-t');
         const data = DataStore.getNumbers(vRef);
         if (data.length < 2) return alert("Se requieren al menos 2 datos.");
@@ -2837,11 +2964,16 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const s = StatEngine.computeStats(data);
         const df = s.n - 1;
         const t = (s.mean - mu0) / s.se;
-        const p = MathEngine.studentTPValue(t, df);
+        let p;
+        if (alternative === 'greater') p = 1.0 - MathEngine.studentTCDF(t, df);
+        else if (alternative === 'less') p = MathEngine.studentTCDF(t, df);
+        else p = MathEngine.studentTPValue(t, df);
         const alpha = 1.0 - conf / 100.0;
         const tc = MathEngine.studentTInvCDF(1.0 - alpha / 2, df);
 
-        UIApp.appendSession(`<div class="session-title">Prueba t de una muestra: ${vRef}</div><div>H₀: μ = ${mu0} &nbsp;|&nbsp; H₁: μ ≠ ${mu0}</div><br><table class="session-table"><thead><tr><th>Muestra</th><th>N</th><th>Media</th><th>Desv.Est.</th><th>EE Media</th><th>IC ${conf}%</th></tr></thead><tbody><tr><td>${vRef}</td><td>${s.n}</td><td>${s.mean.toFixed(4)}</td><td>${s.stdev.toFixed(4)}</td><td>${s.se.toFixed(4)}</td><td>(${(s.mean - tc*s.se).toFixed(4)}, ${(s.mean + tc*s.se).toFixed(4)})</td></tr></tbody></table><br><div><b>Valor t:</b> ${t.toFixed(3)} &nbsp;|&nbsp; <b>GL:</b> ${df} &nbsp;|&nbsp; <b class="session-p-val ${p < alpha ? 'sig' : ''}">Valor p: ${p.toFixed(4)}</b></div>`);
+        const altText = alternative === 'greater' ? `μ &gt; ${mu0}` : alternative === 'less' ? `μ &lt; ${mu0}` : `μ ≠ ${mu0}`;
+
+        UIApp.appendSession(`<div class="session-title">Prueba t de una muestra: ${vRef}</div><div>H₀: μ = ${mu0} &nbsp;|&nbsp; H₁: ${altText}</div><br><table class="session-table"><thead><tr><th>Muestra</th><th>N</th><th>Media</th><th>Desv.Est.</th><th>EE Media</th><th>IC bilateral ${conf}%</th></tr></thead><tbody><tr><td>${vRef}</td><td>${s.n}</td><td>${s.mean.toFixed(4)}</td><td>${s.stdev.toFixed(4)}</td><td>${s.se.toFixed(4)}</td><td>(${(s.mean - tc*s.se).toFixed(4)}, ${(s.mean + tc*s.se).toFixed(4)})</td></tr></tbody></table><br><div><b>Valor t:</b> ${t.toFixed(3)} &nbsp;|&nbsp; <b>GL:</b> ${df} &nbsp;|&nbsp; <b class="session-p-val ${p < alpha ? 'sig' : ''}">Valor p: ${UIApp.formatPValue(p)}</b></div>`);
         if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
       },
 
@@ -2855,10 +2987,10 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const st1 = StatEngine.computeStats(d1), st2 = StatEngine.computeStats(d2);
         const diff = st1.mean - st2.mean;
         const se = Math.sqrt(st1.variance / st1.n + st2.variance / st2.n);
-        const df = Math.floor(Math.pow(st1.variance/st1.n + st2.variance/st2.n, 2) / (Math.pow(st1.variance/st1.n, 2)/(st1.n-1) + Math.pow(st2.variance/st2.n, 2)/(st2.n-1)));
+        const df = Math.pow(st1.variance/st1.n + st2.variance/st2.n, 2) / (Math.pow(st1.variance/st1.n, 2)/(st1.n-1) + Math.pow(st2.variance/st2.n, 2)/(st2.n-1));
         const t = diff / se, p = MathEngine.studentTPValue(t, df), tc = MathEngine.studentTInvCDF(0.975, df);
 
-        UIApp.appendSession(`<div class="session-title">Prueba t de dos muestras: ${s1} vs ${s2}</div><div>Diferencia = ${diff.toFixed(4)} &nbsp;|&nbsp; IC 95%: (${(diff - tc*se).toFixed(4)}, ${(diff + tc*se).toFixed(4)})</div><div><b>Valor t:</b> ${t.toFixed(3)} &nbsp;|&nbsp; <b>GL:</b> ${df} &nbsp;|&nbsp; <b class="session-p-val ${p < 0.05 ? 'sig' : ''}">Valor p: ${p.toFixed(4)}</b></div>`);
+        UIApp.appendSession(`<div class="session-title">Prueba t de dos muestras: ${s1} vs ${s2} (Welch)</div><div>Diferencia = ${diff.toFixed(4)} &nbsp;|&nbsp; IC 95%: (${(diff - tc*se).toFixed(4)}, ${(diff + tc*se).toFixed(4)})</div><div><b>Valor t:</b> ${t.toFixed(3)} &nbsp;|&nbsp; <b>GL:</b> ${df.toFixed(2)} &nbsp;|&nbsp; <b class="session-p-val ${p < 0.05 ? 'sig' : ''}">Valor p: ${UIApp.formatPValue(p)}</b></div>`);
         if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
       },
 
@@ -2869,13 +3001,13 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         let groups = {};
 
         if (fact) {
-          const y = DataStore.getNumbers(resp), f = DataStore.getValues(fact);
-          for (let i = 0; i < y.length; i++) {
-            if (!groups[f[i]]) groups[f[i]] = [];
-            groups[f[i]].push(y[i]);
-          }
+          const rows = DataStore.getNumericCategoryRows(resp, fact);
+          rows.forEach(({ value, category }) => {
+            if (!groups[category]) groups[category] = [];
+            groups[category].push(value);
+          });
         } else {
-          resp.split(/\\s+/).forEach(c => {
+          resp.split(/[\s,;]+/).filter(Boolean).forEach(c => {
             const d = DataStore.getNumbers(c);
             if (d.length > 0) groups[c] = d;
           });
@@ -2900,28 +3032,38 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           gs.d.forEach(x => ssE += Math.pow(x - gs.m, 2));
         });
 
-        const dfF = k - 1, dfE = totN - k, msF = ssF / dfF, msE = ssE / dfE;
+        const dfF = k - 1, dfE = totN - k;
+        if (dfE <= 0) return alert("No hay suficientes observaciones dentro de los grupos.");
+        const msF = ssF / dfF, msE = ssE / dfE;
         const f = msF / msE, p = MathEngine.fPValue(f, dfF, dfE);
 
-        UIApp.appendSession(`<div class="session-title">ANOVA de un solo factor: ${resp}</div><table class="session-table"><thead><tr><th>Fuente</th><th>GL</th><th>SC</th><th>MC</th><th>Valor F</th><th>Valor p</th></tr></thead><tbody><tr><td><b>Factor</b></td><td>${dfF}</td><td>${ssF.toFixed(4)}</td><td>${msF.toFixed(4)}</td><td>${f.toFixed(2)}</td><td class="session-p-val ${p < 0.05 ? 'sig' : ''}">${p.toFixed(4)}</td></tr><tr><td><b>Error</b></td><td>${dfE}</td><td>${ssE.toFixed(4)}</td><td>${msE.toFixed(4)}</td><td></td><td></td></tr><tr><td><b>Total</b></td><td>${totN - 1}</td><td>${(ssF+ssE).toFixed(4)}</td><td></td><td></td><td></td></tr></tbody></table><div><b>R-cuad:</b> ${((ssF/(ssF+ssE))*100).toFixed(2)}%</div>`);
+        UIApp.appendSession(`<div class="session-title">ANOVA de un solo factor: ${resp}</div><table class="session-table"><thead><tr><th>Fuente</th><th>GL</th><th>SC</th><th>MC</th><th>Valor F</th><th>Valor p</th></tr></thead><tbody><tr><td><b>Factor</b></td><td>${dfF}</td><td>${ssF.toFixed(4)}</td><td>${msF.toFixed(4)}</td><td>${f.toFixed(2)}</td><td class="session-p-val ${p < 0.05 ? 'sig' : ''}">${UIApp.formatPValue(p)}</td></tr><tr><td><b>Error</b></td><td>${dfE}</td><td>${ssE.toFixed(4)}</td><td>${msE.toFixed(4)}</td><td></td><td></td></tr><tr><td><b>Total</b></td><td>${totN - 1}</td><td>${(ssF+ssE).toFixed(4)}</td><td></td><td></td><td></td></tr></tbody></table><div><b>R-cuad:</b> ${((ssF/(ssF+ssE))*100).toFixed(2)}%</div>`);
         if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
       },
 
       runRegression: () => {
-        const yRef = document.getElementById('input-reg-y').value.trim();
-        const xRefs = document.getElementById('input-reg-x').value.trim().split(/\\s+/);
-        UIApp.closeModal('modal-regression');
-        const yData = DataStore.getNumbers(yRef), p = xRefs.length, n = yData.length;
-        if (n < p + 2) return alert("Número de datos insuficiente para estimar el modelo.");
-
-        let X = [], xCols = xRefs.map(xr => DataStore.getNumbers(xr));
-        for (let i = 0; i < n; i++) {
-          let row = [1.0];
-          for (let j = 0; j < p; j++) row.push(xCols[j][i]);
-          X.push(row);
+        const yRef = document.getElementById('input-reg-y').value.trim().toUpperCase();
+        const xRefs = UIApp.parseVariableRefs(document.getElementById('input-reg-x').value);
+        if (!yRef || xRefs.length === 0) return alert("Indique una respuesta y al menos un predictor.");
+        if (xRefs.includes(yRef)) return alert("La respuesta no puede utilizarse también como predictor.");
+        if (new Set(xRefs).size !== xRefs.length) return alert("Hay predictores repetidos.");
+        if (DataStore.parseColIndex(yRef) < 0 || xRefs.some(ref => DataStore.parseColIndex(ref) < 0)) {
+          return alert("Una o más referencias de columna no existen.");
         }
 
-        const qrRes = MathEngine.qrSolve(X, yData);
+        const completeRows = DataStore.getCompleteNumericRows([yRef, ...xRefs]);
+        const p = xRefs.length, n = completeRows.length;
+        if (n < p + 2) return alert("Número de filas completas insuficiente para estimar el modelo.");
+
+        const yData = completeRows.map(row => row[0]);
+        const X = completeRows.map(row => [1.0, ...row.slice(1)]);
+        let qrRes;
+        try {
+          qrRes = MathEngine.qrSolve(X, yData);
+        } catch (error) {
+          return alert(error.message || "No fue posible estimar el modelo.");
+        }
+        UIApp.closeModal('modal-regression');
         const beta = qrRes.beta;
         const yMean = StatEngine.computeStats(yData).mean;
         let ssTot = 0, ssErr = 0;
@@ -2935,7 +3077,8 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
 
         const dfReg = p, dfErr = n - p - 1;
         const sReg = Math.sqrt(ssErr / dfErr);
-        const f = ((ssTot - ssErr) / dfReg) / (ssErr / dfErr);
+        const ssReg = Math.max(0, ssTot - ssErr);
+        const f = ssErr > 0 ? (ssReg / dfReg) / (ssErr / dfErr) : Infinity;
         const pV = MathEngine.fPValue(f, dfReg, dfErr);
 
         let eqStr = `<b>${yRef}</b> = ${beta[0].toFixed(4)}`;
@@ -2947,9 +3090,11 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
           const se = sReg * Math.sqrt(qrRes.varDiag[j]);
           const t = beta[j] / se;
           const pVal = MathEngine.studentTPValue(t, dfErr);
-          html += `<tr><td>${names[j]}</td><td>${beta[j].toFixed(4)}</td><td>${se.toFixed(4)}</td><td>${t.toFixed(3)}</td><td class="session-p-val ${pVal < 0.05 ? 'sig' : ''}">${pVal.toFixed(4)}</td></tr>`;
+          html += `<tr><td>${names[j]}</td><td>${beta[j].toFixed(6)}</td><td>${se.toFixed(6)}</td><td>${t.toFixed(3)}</td><td class="session-p-val ${pVal < 0.05 ? 'sig' : ''}">${UIApp.formatPValue(pVal)}</td></tr>`;
         }
-        html += `</tbody></table><br><div><b>R-cuad:</b> ${(((ssTot-ssErr)/ssTot)*100).toFixed(2)}% &nbsp;|&nbsp; <b>S:</b> ${sReg.toFixed(4)} &nbsp;|&nbsp; <b>Valor F:</b> ${f.toFixed(2)} (p = ${pV.toFixed(4)})</div>`;
+        const rSquared = ssTot > 0 ? Math.max(0, Math.min(1, ssReg / ssTot)) : 1;
+        const adjustedR2 = n > p + 1 ? 1 - (1 - rSquared) * (n - 1) / dfErr : NaN;
+        html += `</tbody></table><br><div><b>N:</b> ${n} &nbsp;|&nbsp; <b>R-cuad:</b> ${(rSquared*100).toFixed(4)}% &nbsp;|&nbsp; <b>R-cuad ajustado:</b> ${(adjustedR2*100).toFixed(4)}% &nbsp;|&nbsp; <b>S:</b> ${sReg.toFixed(4)} &nbsp;|&nbsp; <b>Valor F:</b> ${Number.isFinite(f) ? f.toFixed(2) : '∞'} (p = ${UIApp.formatPValue(pV)})</div>`;
 
         UIApp.appendSession(html);
         if (window.innerWidth <= 991) UIApp.switchMobileTab('session');
@@ -3046,7 +3191,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         if (d.length < 5) return alert("Se requieren al menos 5 datos.");
         const ad = StatEngine.andersonDarling(d);
 
-        UIApp.appendSession(`<div class="session-title">Prueba de Normalidad (Anderson-Darling): ${vRef}</div><div><b>A²:</b> ${ad.A2.toFixed(3)} &nbsp;|&nbsp; <b class="session-p-val ${ad.pValue < 0.05 ? 'sig' : ''}">Valor p: ${ad.pValue.toFixed(4)}</b></div><div>${ad.pValue >= 0.05 ? '<span style="color:#16a34a;font-weight:bold;">Ajuste normal adecuado (p ≥ 0.05).</span>' : '<span style="color:#dc2626;font-weight:bold;">No se ajusta a distribución normal (p < 0.05).</span>'}</div>`);
+        UIApp.appendSession(`<div class="session-title">Prueba de Normalidad (Anderson-Darling): ${vRef}</div><div><b>A²:</b> ${ad.A2.toFixed(3)} &nbsp;|&nbsp; <b class="session-p-val ${ad.pValue < 0.05 ? 'sig' : ''}">Valor p: ${UIApp.formatPValue(ad.pValue)}</b></div><div>${ad.pValue >= 0.05 ? '<span style="color:#16a34a;font-weight:bold;">No se rechaza el supuesto de normalidad (p ≥ 0.05).</span>' : '<span style="color:#dc2626;font-weight:bold;">Se rechaza el supuesto de normalidad (p < 0.05).</span>'}</div>`);
         UIApp.showGraph(`Probabilidad Normal de ${vRef}`);
         ChartEngine.drawProbabilityPlot(d, vRef);
       },
@@ -3062,7 +3207,7 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
       },
 
       runBoxplot: () => {
-        const vRefs = document.getElementById('input-box-vars').value.trim().split(/\\s+/);
+        const vRefs = document.getElementById('input-box-vars').value.trim().split(/[\s,;]+/).filter(Boolean);
         UIApp.closeModal('modal-graph-boxplot');
         let series = [];
         vRefs.forEach(vr => {
@@ -3078,8 +3223,9 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const yRef = document.getElementById('input-scatter-y').value.trim();
         const xRef = document.getElementById('input-scatter-x').value.trim();
         UIApp.closeModal('modal-graph-scatter');
-        const y = DataStore.getNumbers(yRef), x = DataStore.getNumbers(xRef);
-        if (y.length === 0 || x.length === 0 || y.length !== x.length) return alert("Dimensiones incompatibles.");
+        const rows = DataStore.getCompleteNumericRows([xRef, yRef]);
+        if (rows.length === 0) return alert("No hay pares numéricos completos.");
+        const x = rows.map(row => row[0]), y = rows.map(row => row[1]);
         UIApp.showGraph(`Dispersión: ${yRef} vs ${xRef}`);
         ChartEngine.drawScatterPlot(x, y, xRef, yRef);
       },
@@ -3091,11 +3237,19 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const cats = DataStore.getValues(cRef);
         let counts = {};
         if (fRef) {
-          const freqs = DataStore.getNumbers(fRef);
-          for (let i = 0; i < cats.length; i++) counts[cats[i]] = (counts[cats[i]] || 0) + (freqs[i] || 1);
+          const catIdx = DataStore.parseColIndex(cRef), freqIdx = DataStore.parseColIndex(fRef);
+          if (catIdx < 0 || freqIdx < 0) return alert("Una de las columnas no existe.");
+          for (let r = 0; r < DataStore.rows; r++) {
+            const category = (DataStore.grid[r][catIdx] ?? '').toString().trim();
+            const frequency = Number(DataStore.grid[r][freqIdx]);
+            if (category !== '' && Number.isFinite(frequency) && frequency >= 0) {
+              counts[category] = (counts[category] || 0) + frequency;
+            }
+          }
         } else {
           cats.forEach(c => counts[c] = (counts[c] || 0) + 1);
         }
+        if (Object.keys(counts).length === 0) return alert("No hay datos válidos para el Pareto.");
         UIApp.showGraph(`Pareto de ${cRef}`);
         ChartEngine.drawParetoChart(counts, cRef);
       },
@@ -3106,6 +3260,11 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const d = document.getElementById('input-rand-dist').value;
         const p1 = parseFloat(document.getElementById('input-rand-p1').value) || 0;
         const p2 = parseFloat(document.getElementById('input-rand-p2').value) || 0;
+        if (n < 1 || n > 100000) return alert("El número de filas debe estar entre 1 y 100000.");
+        if (DataStore.parseColIndex(colRef) < 0) return alert("La columna destino no es válida.");
+        if (d === 'normal' && p2 <= 0) return alert("La desviación estándar debe ser mayor que cero.");
+        if (d === 'uniform' && p2 <= p1) return alert("El máximo debe ser mayor que el mínimo.");
+        if (d === 'exponential' && p1 <= 0) return alert("La media exponencial debe ser mayor que cero.");
         UIApp.closeModal('modal-random-data');
 
         let vals = [];
@@ -3128,20 +3287,27 @@ Todos los procedimientos numéricos y gráficos se ejecutan con alta precisión 
         const expr = document.getElementById('input-calc-expr').value.trim();
         UIApp.closeModal('modal-calculator');
 
-        const matches = expr.match(/C\\d+/gi) || [];
+        const matches = expr.match(/C\d+/gi) || [];
         const cols = [...new Set(matches.map(m => m.toUpperCase()))];
         let maxR = 0, dict = {};
         cols.forEach(c => {
-          const n = DataStore.getNumbers(c);
-          dict[c] = n;
-          maxR = Math.max(maxR, n.length);
+          const idx = DataStore.parseColIndex(c);
+          if (idx < 0) return;
+          dict[c] = Array.from({length: DataStore.rows}, (_, r) => {
+            const raw = (DataStore.grid[r][idx] ?? '').toString().trim();
+            return raw === '' ? NaN : Number(raw);
+          });
+          maxR = Math.max(maxR, DataStore.rows);
         });
+
+        if (cols.length === 0 || Object.keys(dict).length !== cols.length) return alert("La expresión debe contener columnas válidas como C1 o C2.");
 
         let res = [];
         for (let r = 0; r < maxR; r++) {
-          let e = expr.replace(/\\bsqrt\\b/gi, 'Math.sqrt').replace(/\\bln\\b/gi, 'Math.log').replace(/\\^/g, '**');
+          let e = expr.replace(/\bsqrt\b/gi, 'Math.sqrt').replace(/\bln\b/gi, 'Math.log').replace(/\^/g, '**');
           cols.forEach(c => {
-            e = e.replace(new RegExp(`\\\\b${c}\\\\b`, 'g'), `(${dict[c] && dict[c][r] !== undefined ? dict[c][r] : 0})`);
+            const value = dict[c] && Number.isFinite(dict[c][r]) ? dict[c][r] : NaN;
+            e = e.replace(new RegExp(`\\b${c}\\b`, 'g'), `(${value})`);
           });
           try {
             const v = Function(`"use strict"; return (${e})`)();
